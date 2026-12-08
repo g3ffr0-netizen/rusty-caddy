@@ -220,6 +220,7 @@ class Round:
     team_scores: dict[str, dict[int, int | None]] = field(default_factory=dict)
     hole_stats: dict[str, dict[int, dict[str, Any]]] = field(default_factory=dict)
     wolf_picks: dict[int, str] = field(default_factory=dict)
+    social_prizes: dict[str, Any] = field(default_factory=dict)
     fines: list[dict[str, Any]] = field(default_factory=list)
     swing_cue: str = DEFAULT_SWING_CUE
     current_hole: int = 1
@@ -386,6 +387,7 @@ class Round:
             "team_scores": book(self.team_scores),
             "hole_stats": stats_book(self.hole_stats),
             "wolf_picks": {str(h): v for h, v in self.wolf_picks.items()},
+            "social_prizes": copy.deepcopy(self.social_prizes),
             "fines": copy.deepcopy(self.fines),
             "swing_cue": normalise_swing_cue(self.swing_cue),
             "current_hole": self.current_hole,
@@ -410,6 +412,7 @@ class Round:
             team_scores=book(d.get("team_scores")),
             hole_stats=stats_book(d.get("hole_stats")),
             wolf_picks={int(h): str(v) for h, v in (d.get("wolf_picks") or {}).items()},
+            social_prizes=copy.deepcopy(d.get("social_prizes") or {}),
             fines=list(d.get("fines") or []),
             swing_cue=normalise_swing_cue(d.get("swing_cue")),
             current_hole=int(d.get("current_hole", 1)),

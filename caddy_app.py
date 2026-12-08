@@ -15,6 +15,7 @@ from caddy import fines as F
 from caddy import formats as G
 from caddy import rangefinder as RF
 from caddy import settlement as S
+from caddy import social as SOC
 from caddy import stats as ST
 from caddy import weather as W
 from caddy.models import (
@@ -247,6 +248,31 @@ def save_settings() -> None:
 
 rnd = ss.round
 cfg = ss.settings
+sp = SOC.ensure_social_prizes(rnd)
+
+# Default to Level 1 (🍺 2 Beers — Easy Social) so the home screen is clean & non-scary
+if "cut_level" not in ss:
+    ss.cut_level = 1
+
+cut = SOC.cut_profile(ss.cut_level)
+if cut["level"] > 0:
+    st.markdown(
+        f"""
+        <style>
+          .stButton > button {{
+            min-height: {cut['btn_rem']:.2f}rem !important;
+            font-size: {cut['font_rem']:.2f}rem !important;
+          }}
+          .score-box {{
+            min-height: {cut['btn_rem']:.2f}rem !important;
+          }}
+          .score-num {{
+            font-size: {cut['score_rem']:.2f}rem !important;
+          }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 # ------------------------------------------------------------------ callbacks
@@ -489,18 +515,122 @@ def render_round_stats_card(r, player_name: str | None = None) -> None:
         st.info(f"🍻 **Shouts on the board:** {shout_names}")
 
 
-# ------------------------------------------------------------------ header
-st.title("⛳ Rusty's Mental Caddy")
+# ------------------------------------------------------------------ header & Beer Cut-Level
+st.title("⛳ Rusty's Social Golf & Caddy")
 course_meta = f"{rnd.course.name} · Par {rnd.course.par} · {rnd.course.total_distance_m} m"
 if rnd.course.tee:
     course_meta += f" ({rnd.course.tee})"
-st.markdown(f"**{course_meta}** — Clear the head. Play the percentages.")
-conditions = weather_banner()
+st.caption(course_meta)
+
+cut_opts = [c["level"] for c in SOC.CUT_LEVELS]
+chosen_cut = st.pills(
+    "🍺 How deep are you? (Bigger buttons & simpler instructions as you go)",
+    cut_opts,
+    default=ss.cut_level,
+    format_func=lambda lvl: SOC.cut_profile(lvl)["short"],
+    selection_mode="single",
+    key="cut_level_pills",
+)
+if chosen_cut is not None and chosen_cut != ss.cut_level:
+    ss.cut_level = chosen_cut
+    st.rerun()
+
+cut = SOC.cut_profile(ss.cut_level)
+cut_level = cut["level"]
+
+if cut_level == 3:
+    st.markdown(
+        f"<div class='swing-cue-card' style='background:#7C2D12;border-color:#431407;'>"
+        f"<div class='swing-cue-label'>🍺🍺🍺 FULL PISSHEAD MODE</div>"
+        f"<div class='swing-cue-text'>{html.escape(cut['prompt'])}</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+elif cut_level >= 1:
+    st.info(f"**{cut['label']}:** {cut['prompt']}")
+
+if cut_level == 0:
+    conditions = weather_banner()
+else:
+    conditions = None
+    with st.expander("🌤️ Weather & Thunder Safety (tap if needed)", expanded=False):
+        conditions = weather_banner()
 live_wind = W.extract_wind(conditions)
 
-tab_card, tab_caddy, tab_games, tab_fines, tab_setup = st.tabs(
-    ["📝 Scorecard", "🧠 Caddy", "🏆 Games", "💸 Fines & 19th", "⚙️ Setup"]
-)
+if cut_level == 3:
+    # Full Pisshead Mode: zero tabs, giant score buttons + novelty prize quick-tap + clubhouse tally
+    h = rnd.current_hole
+    hole = rnd.course.hole(h)
+    team = rnd.is_team_scoring
+
+    n1, n2, n3 = st.columns([1.2, 2.0, 1.2])
+    n1.button("◀ BACK", on_click=cb_hole, args=(-1,), disabled=h <= 1, key="ph_prev", width="stretch")
+    n2.markdown(
+        f"<div class='hole-banner'>"
+        f"<div class='hole-banner-title' style='font-size:1.7rem;'>HOLE {h}</div>"
+        f"<div class='hole-banner-sub' style='font-size:1.1rem;'>PAR {hole.par} · {hole.effective_distance_m} m</div>"
+        f"</div>",
+        unsafe_allow_html=True,
+    )
+    n3.button("NEXT ▶", on_click=cb_hole, args=(1,), disabled=h >= N_HOLES, key="ph_next", type="primary", width="stretch")
+
+    st.markdown("")
+    entities = rnd.scoring_entities()
+    for i, name in enumerate(entities):
+        has = rnd.has_score(name, h, team)
+        val = rnd.gross(name, h, team) if has else None
+        strokes_txt = "—" if not has else ("P/U" if val is None else str(val))
+        st.markdown(f"### {name}")
+        pc = st.columns([1.3, 1.4, 1.3])
+        pc[0].button("−", key=f"ph_minus_{i}", on_click=cb_adjust, args=(name, -1, team), width="stretch")
+        pc[1].markdown(
+            f"<div class='score-box'><div class='score-num'>{strokes_txt}</div></div>",
+            unsafe_allow_html=True,
+        )
+        pc[2].button("+", key=f"ph_plus_{i}", on_click=cb_adjust, args=(name, 1, team), type="primary", width="stretch")
+
+    # Quick 1-tap Long Drive / NTP on this hole if active
+    if h in sp.get("ld_holes", []):
+        cur_ld = sp["long_drives"].get(str(h), {}).get("player")
+        pick_ld = st.pills(
+            f"💥 WHO HIT LONGEST DRIVE ON HOLE {h}?",
+            rnd.player_names,
+            default=cur_ld if cur_ld in rnd.player_names else None,
+            selection_mode="single",
+            key=f"ph_ld_{h}",
+        )
+        if pick_ld != cur_ld:
+            SOC.set_long_drive_winner(rnd, h, pick_ld or "")
+            save_round()
+            st.rerun()
+
+    if h in sp.get("ntp_holes", []):
+        cur_ntp = sp["ntps"].get(str(h), {}).get("player")
+        pick_ntp = st.pills(
+            f"🎯 WHO WAS CLOSEST TO PIN ON HOLE {h}?",
+            rnd.player_names,
+            default=cur_ntp if cur_ntp in rnd.player_names else None,
+            selection_mode="single",
+            key=f"ph_ntp_{h}",
+        )
+        if pick_ntp != cur_ntp:
+            SOC.set_ntp_winner(rnd, h, pick_ntp or "")
+            save_round()
+            st.rerun()
+
+    st.divider()
+    with st.expander("🏆 SHOW WINNERS & 19TH-HOLE BAR TAB", expanded=False):
+        st.code(SOC.clubhouse_presentation_text(rnd, cfg.fines_mode), language=None)
+    st.stop()
+
+if cut_level == 2:
+    tab_card, tab_games, tab_fines = st.tabs(["📝 Score", "🏆 Games & Prizes", "🍻 19th & Tally"])
+    tab_caddy = None
+    tab_setup = None
+else:
+    tab_card, tab_games, tab_fines, tab_caddy, tab_setup = st.tabs(
+        ["📝 Scorecard", "🏆 Games & Prizes", "🍻 Fines & 19th", "🧠 Caddy", "⚙️ Setup"]
+    )
 
 # ------------------------------------------------------------------ scorecard
 with tab_card:
@@ -564,16 +694,51 @@ with tab_card:
         c[4].button("P/U", key=f"pu_{i}", on_click=cb_pickup, args=(name, team), help="Pick up / no return", width="stretch")
         c[5].button("✖", key=f"clr_{i}", on_click=cb_clear, args=(name, team), help="Clear this hole", width="stretch")
 
-    # One-tap Hole Stats (FIR / GIR / Putts / Penalties)
+    # Quick 1-tap Long Drive / Nearest the Pin right on the hole
+    if h in sp.get("ld_holes", []) and rnd.player_names:
+        cur_ld = sp["long_drives"].get(str(h), {}).get("player")
+        pick_ld = st.pills(
+            f"💥 Longest Drive — Hole {h}",
+            rnd.player_names,
+            default=cur_ld if cur_ld in rnd.player_names else None,
+            selection_mode="single",
+            key=f"sc_ld_{h}",
+        )
+        if pick_ld != cur_ld:
+            SOC.set_long_drive_winner(rnd, h, pick_ld or "")
+            save_round()
+            st.rerun()
+
+    if h in sp.get("ntp_holes", []) and rnd.player_names:
+        cur_ntp = sp["ntps"].get(str(h), {}).get("player")
+        pick_ntp = st.pills(
+            f"🎯 Nearest the Pin (NTP) — Hole {h}",
+            rnd.player_names,
+            default=cur_ntp if cur_ntp in rnd.player_names else None,
+            selection_mode="single",
+            key=f"sc_ntp_{h}",
+        )
+        if pick_ntp != cur_ntp:
+            SOC.set_ntp_winner(rnd, h, pick_ntp or "")
+            save_round()
+            st.rerun()
+
+    # One-tap Hole Stats (FIR / GIR / Putts / Penalties) — hidden at 6+ beers, collapsed at 2 beers
     stats_player: str | None = None
-    if not team and rnd.players:
+    if not team and rnd.players and cut_level <= 1:
         if len(rnd.players) == 1:
             stats_player = rnd.players[0].name
         else:
             stats_player = st.selectbox("Track hole stats for", rnd.player_names, key="stats_player_sel")
         hst = rnd.get_hole_stats(stats_player, h)
-        with st.container(border=True):
-            st.markdown(f"**🎯 Hole {h} Stats — {stats_player}**")
+        stats_box = (
+            st.container(border=True)
+            if cut_level == 0
+            else st.expander(f"🎯 Detailed Hole {h} Stats — {stats_player} (Optional)", expanded=False)
+        )
+        with stats_box:
+            if cut_level == 0:
+                st.markdown(f"**🎯 Hole {h} Stats — {stats_player}**")
             st1, st2 = st.columns(2)
             with st1:
                 if hole.par >= 4:
@@ -644,13 +809,16 @@ with tab_card:
         else:
             st.button("🏁 Finish round", on_click=cb_finish, type="primary", key="btn_finish", width="stretch")
 
-    # Round Stats Summary (GIR / Fairways / Putts / Penalties + Running Fines & Shouts)
-    render_round_stats_card(rnd, stats_player)
+    # Round Stats Summary (shown at 0-2 beers; kept super clean at 6+ beers)
+    if cut_level <= 1:
+        render_round_stats_card(rnd, stats_player)
 
-    st.button("🔄 Start new round (archives this one)", on_click=cb_new_round, key="btn_new_round", width="stretch")
+    if cut_level == 0:
+        st.button("🔄 Start new round (archives this one)", on_click=cb_new_round, key="btn_new_round", width="stretch")
 
 # ------------------------------------------------------------------ caddy
-with tab_caddy:
+if tab_caddy is not None:
+  with tab_caddy:
     # 1. Editable Pre-Shot Routine / Swing Cue card right at the top of the Caddy tab
     active_cue = normalise_swing_cue(rnd.swing_cue or cfg.swing_cue)
     st.markdown(
@@ -857,8 +1025,107 @@ with tab_caddy:
 
 # ------------------------------------------------------------------ games
 with tab_games:
-    st.subheader("Games for this round")
+    st.subheader("🍻 Aussie Social Novelty Games & Prizes")
     names = rnd.player_names
+
+    with st.expander("💥 Longest Drive & 🎯 Nearest the Pin (NTP)", expanded=True):
+        if cut_level == 0:
+            hc1, hc2 = st.columns(2)
+            ld_sel = hc1.multiselect(
+                "Longest Drive Holes",
+                list(range(1, N_HOLES + 1)),
+                default=sp.get("ld_holes", []),
+                key="cfg_ld_holes",
+            )
+            ntp_sel = hc2.multiselect(
+                "Nearest the Pin (NTP) Holes",
+                list(range(1, N_HOLES + 1)),
+                default=sp.get("ntp_holes", []),
+                key="cfg_ntp_holes",
+            )
+            if ld_sel != sp.get("ld_holes") or ntp_sel != sp.get("ntp_holes"):
+                sp["ld_holes"] = sorted(ld_sel)
+                sp["ntp_holes"] = sorted(ntp_sel)
+                save_round()
+
+        c_ld, c_ntp = st.columns(2)
+        with c_ld:
+            st.markdown("**💥 Longest Drive Winners**")
+            for lh in sp.get("ld_holes", []):
+                cur = sp["long_drives"].get(str(lh), {})
+                lc1, lc2 = st.columns([1.4, 1])
+                who_ld = lc1.selectbox(
+                    f"Hole {lh} (Par {rnd.course.hole(lh).par})",
+                    ["—"] + names,
+                    index=(names.index(cur["player"]) + 1) if cur.get("player") in names else 0,
+                    key=f"gm_ld_{lh}",
+                )
+                note_ld = lc2.text_input("Dist / note", value=cur.get("note", ""), placeholder="e.g. 255m", key=f"gm_ldn_{lh}")
+                if (who_ld != "—" and (who_ld != cur.get("player") or note_ld != cur.get("note", ""))) or (who_ld == "—" and cur.get("player")):
+                    SOC.set_long_drive_winner(rnd, lh, "" if who_ld == "—" else who_ld, note_ld)
+                    save_round()
+        with c_ntp:
+            st.markdown("**🎯 Nearest the Pin (NTP) Winners**")
+            for nh in sp.get("ntp_holes", []):
+                cur = sp["ntps"].get(str(nh), {})
+                nc1, nc2 = st.columns([1.4, 1])
+                who_ntp = nc1.selectbox(
+                    f"Hole {nh} (Par {rnd.course.hole(nh).par})",
+                    ["—"] + names,
+                    index=(names.index(cur["player"]) + 1) if cur.get("player") in names else 0,
+                    key=f"gm_ntp_{nh}",
+                )
+                note_ntp = nc2.text_input("Dist / note", value=cur.get("note", ""), placeholder="e.g. 1.2m", key=f"gm_ntpn_{nh}")
+                if (who_ntp != "—" and (who_ntp != cur.get("player") or note_ntp != cur.get("note", ""))) or (who_ntp == "—" and cur.get("player")):
+                    SOC.set_ntp_winner(rnd, nh, "" if who_ntp == "—" else who_ntp, note_ntp)
+                    save_round()
+
+    with st.expander("🔔 Bingo Bango Bongo (Great for Mixed Handicaps)", expanded=False):
+        st.caption("1 pt First on Green (Bingo) • 1 pt Closest to Pin once all on (Bango) • 1 pt First in Hole (Bongo)")
+        bh = rnd.current_hole
+        cur_bbb = sp["bbb"].get(str(bh), {})
+        bc1, bc2, bc3 = st.columns(3)
+        for col, slot, title in (
+            (bc1, "bingo", f"Bingo H{bh} (1st on)"),
+            (bc2, "bango", f"Bango H{bh} (Closest)"),
+            (bc3, "bongo", f"Bongo H{bh} (1st in)"),
+        ):
+            val = col.selectbox(
+                title,
+                ["—"] + names,
+                index=(names.index(cur_bbb[slot]) + 1) if cur_bbb.get(slot) in names else 0,
+                key=f"bbb_{bh}_{slot}",
+            )
+            if (val != "—" and val != cur_bbb.get(slot)) or (val == "—" and cur_bbb.get(slot)):
+                SOC.set_bbb_point(rnd, bh, slot, "" if val == "—" else val)
+                save_round()
+        bbb_rows = SOC.bbb_standings(rnd)
+        if bbb_rows:
+            st.dataframe(bbb_rows, hide_index=True, width="stretch")
+
+    with st.expander("🎲 Secret Nine & 🥄 NAGA (Bradman Trophy)", expanded=False):
+        s9_col1, s9_col2 = st.columns([1.2, 2])
+        if s9_col1.button("🎲 Draw New Secret 9", key="btn_draw_s9", width="stretch"):
+            SOC.draw_secret_nine(rnd, seed=int(time.time() * 1000))
+            save_round()
+            st.rerun()
+        reveal_s9 = s9_col2.checkbox("Reveal the 9 Secret Holes (Clubhouse Presentation)", value=False, key="chk_reveal_s9")
+        s9_holes, s9_rows = SOC.secret_nine_standings(rnd)
+        if reveal_s9:
+            st.success(f"🎲 **Secret 9 Holes Drawn:** {', '.join(str(x) for x in s9_holes)}")
+            st.dataframe(s9_rows, hide_index=True, width="stretch")
+        else:
+            st.info("🔒 Secret 9 holes are locked in — tick **Reveal** in the clubhouse so nobody knows which 9 count!")
+
+        naga = SOC.naga_award(rnd)
+        if naga:
+            st.warning(
+                f"🥄 **Current NAGA / Wooden Spoon Leader:** **{naga['player']}** "
+                f"({naga['stableford_pts']} Stableford pts · {naga['gross']} gross thru {naga['played']})"
+            )
+
+    st.divider()
+    st.subheader("Main Comp Formats (Stableford, Skins, Ambrose, Wolf, Nassau)")
     enabled = st.multiselect(
         "Formats", list(G.GAME_TITLES), default=list(rnd.games), format_func=lambda k: G.GAME_TITLES[k], key="games_enabled"
     )
@@ -977,6 +1244,11 @@ with tab_fines:
         )
 
     st.divider()
+    st.subheader("🏆 1-Click Clubhouse Presentation Sheet")
+    st.caption("Read straight off the phone over the clubhouse mic — or tap Copy to drop into WhatsApp:")
+    st.code(SOC.clubhouse_presentation_text(rnd, cfg.fines_mode), language=None)
+
+    st.divider()
     st.subheader("🍻 19th-hole settlement")
     settlement = S.settle(rnd, cfg.fines_mode)
     net_rows = [{"Who": k, "Net": S.money(v)} for k, v in sorted(settlement.net.items(), key=lambda kv: -kv[1])]
@@ -993,7 +1265,8 @@ with tab_fines:
     st.code(S.summary_text(rnd, settlement), language=None)
 
 # ------------------------------------------------------------------ setup
-with tab_setup:
+if tab_setup is not None:
+  with tab_setup:
     st.subheader("⚙️ Setup")
 
     # Local Course Data Loader (JSON course templates + upload/export)
