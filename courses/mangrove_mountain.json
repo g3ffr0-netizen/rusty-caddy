@@ -14,23 +14,23 @@
     "bom_district": "Hunter"
   },
   "holes": [
-    {"number": 1, "par": 4, "stroke_index": 5, "distance_m": 340},
-    {"number": 2, "par": 4, "stroke_index": 1, "distance_m": 386},
+    {"number": 1, "par": 4, "stroke_index": 5, "distance_m": 340, "bearing_deg": 140.6, "tee_lat": -33.2914, "tee_lon": 151.2379, "tee_elev_m": 349.0, "front_lat": -33.2936, "front_lon": 151.24006, "green_lat": -33.29368, "green_lon": 151.24014, "green_elev_m": 320.0, "back_lat": -33.29376, "back_lon": 151.24022},
+    {"number": 2, "par": 4, "stroke_index": 1, "distance_m": 386, "bearing_deg": 5.0, "tee_lat": -33.2947, "tee_lon": 151.2406, "tee_elev_m": 328.0, "front_lat": -33.29135, "front_lon": 151.24095, "green_lat": -33.29125, "green_lon": 151.24096, "green_elev_m": 317.0, "back_lat": -33.29115, "back_lon": 151.24097},
     {"number": 3, "par": 4, "stroke_index": 9, "distance_m": 301},
     {"number": 4, "par": 5, "stroke_index": 7, "distance_m": 427},
     {"number": 5, "par": 3, "stroke_index": 15, "distance_m": 121},
     {"number": 6, "par": 3, "stroke_index": 14, "distance_m": 125},
     {"number": 7, "par": 5, "stroke_index": 3, "distance_m": 442},
     {"number": 8, "par": 3, "stroke_index": 11, "distance_m": 157},
-    {"number": 9, "par": 4, "stroke_index": 18, "distance_m": 238},
-    {"number": 10, "par": 4, "stroke_index": 8, "distance_m": 335},
-    {"number": 11, "par": 4, "stroke_index": 2, "distance_m": 356},
+    {"number": 9, "par": 4, "stroke_index": 18, "distance_m": 238, "bearing_deg": 178.9, "tee_lat": -33.28908, "tee_lon": 151.23845, "tee_elev_m": 336.0, "front_lat": -33.29112, "front_lon": 151.2385, "green_lat": -33.29122, "green_lon": 151.2385, "green_elev_m": 336.0, "back_lat": -33.29132, "back_lon": 151.2385},
+    {"number": 10, "par": 4, "stroke_index": 8, "distance_m": 335, "bearing_deg": 140.6, "tee_lat": -33.2914, "tee_lon": 151.2379, "tee_elev_m": 349.0, "front_lat": -33.2936, "front_lon": 151.24006, "green_lat": -33.29368, "green_lon": 151.24014, "green_elev_m": 320.0, "back_lat": -33.29376, "back_lon": 151.24022},
+    {"number": 11, "par": 4, "stroke_index": 2, "distance_m": 356, "bearing_deg": 5.0, "tee_lat": -33.2947, "tee_lon": 151.2406, "tee_elev_m": 328.0, "front_lat": -33.29135, "front_lon": 151.24095, "green_lat": -33.29125, "green_lon": 151.24096, "green_elev_m": 317.0, "back_lat": -33.29115, "back_lon": 151.24097},
     {"number": 12, "par": 4, "stroke_index": 13, "distance_m": 271},
     {"number": 13, "par": 5, "stroke_index": 6, "distance_m": 422},
     {"number": 14, "par": 3, "stroke_index": 16, "distance_m": 111},
     {"number": 15, "par": 3, "stroke_index": 12, "distance_m": 145},
     {"number": 16, "par": 5, "stroke_index": 4, "distance_m": 412},
     {"number": 17, "par": 3, "stroke_index": 10, "distance_m": 157},
-    {"number": 18, "par": 4, "stroke_index": 17, "distance_m": 226}
+    {"number": 18, "par": 4, "stroke_index": 17, "distance_m": 226, "bearing_deg": 178.9, "tee_lat": -33.28908, "tee_lon": 151.23845, "tee_elev_m": 336.0, "front_lat": -33.29112, "front_lon": 151.2385, "green_lat": -33.29122, "green_lon": 151.2385, "green_elev_m": 336.0, "back_lat": -33.29132, "back_lon": 151.2385}
   ]
 }

@@ -85,6 +85,10 @@ class TestThreeClubChallengeAndMangroveCourse(unittest.TestCase):
         self.assertEqual(course.total_distance_m, 4972)
         self.assertEqual(len(course.holes), 18)
         self.assertIn("Mangrove Mountain", course.name)
+        for num in (1, 2, 9, 10, 11, 18):
+            h = course.hole(num)
+            self.assertIsNotNone(h.green_lat)
+            self.assertIsNotNone(h.green_lon)
 
         ladies = CR.load_course_file(courses_dir / "mangrove_mountain_ladies.json")
         self.assertEqual(ladies.par, 71)
