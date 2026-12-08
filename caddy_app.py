@@ -1,4 +1,4 @@
-"""Rusty's Caddy: Streamlit UI. All logic lives in the tested `caddy` engine package."""
+"""Social Golf Day: Streamlit UI with 3 clean modes. All logic lives in the tested `caddy` engine package."""
 from __future__ import annotations
 
 import copy
@@ -9,12 +9,12 @@ from pathlib import Path
 
 import streamlit as st
 
+import gps_ui as GPS
 from caddy import clubs as C
 from caddy import courses as CR
 from caddy import fines as F
 from caddy import formats as G
 from caddy import mapper as MP
-import gps_ui as GPS
 from caddy import rangefinder as RF
 from caddy import settlement as S
 from caddy import social as SOC
@@ -34,139 +34,141 @@ from caddy.storage import Store
 DATA_DIR = Path(os.environ.get("RUSTY_CADDY_DATA") or Path(__file__).with_name("data"))
 USER_COURSES_DIR = DATA_DIR / "courses"
 
-st.set_page_config(page_title="Rusty's Caddy", page_icon="⛳", layout="wide")
+st.set_page_config(page_title="Social Golf Day", page_icon="⛳", layout="wide")
 
-# High-contrast, sunlight-readable, thumb-friendly CSS for on-course one-handed use.
-SUNLIGHT_CSS = """
+# Clean, modern, sunlight-readable clubhouse theme
+CLUBHOUSE_CSS = """
 <style>
   html, body, [data-testid="stAppViewContainer"] {
-    background-color: #FFFFFF;
-    color: #0B1410;
+    background-color: #F7FAF8;
+    color: #0F172A;
   }
   .block-container {
-    padding-top: 1rem;
+    padding-top: 1.0rem;
     padding-bottom: 3rem;
-    max-width: 960px;
+    max-width: 920px;
   }
-  /* Bigger, high-contrast tap targets for thumb use in sunlight */
+  /* Crisp thumb-friendly tap targets */
   .stButton > button,
   .stLinkButton > a,
   .stDownloadButton > button {
-    min-height: 3.35rem;
+    min-height: 3.45rem;
     font-size: 1.08rem;
     font-weight: 700;
     border-radius: 12px;
-    border: 2px solid #0B1410;
+    border: 1.5px solid #CBD5E1;
     touch-action: manipulation;
     letter-spacing: 0.01em;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
   }
   .stButton > button[kind="primary"] {
-    background-color: #0B6636;
-    border-color: #063D20;
+    background-color: #0F5132;
+    border-color: #0A3622;
     color: #FFFFFF;
   }
   .stButton > button[kind="primary"]:hover {
-    background-color: #084E29;
+    background-color: #0B3D26;
   }
   .stButton > button[kind="secondary"] {
-    background-color: #F4F7F4;
-    color: #0B1410;
-    border-color: #1F2937;
+    background-color: #FFFFFF;
+    color: #0F172A;
+    border-color: #CBD5E1;
   }
   .stButton > button[kind="secondary"]:hover {
-    background-color: #E2ECE4;
+    background-color: #EEF5F0;
   }
   .stButton > button:disabled {
-    opacity: 0.45;
+    opacity: 0.42;
   }
-  /* High-contrast tabs with larger tap height */
+  /* Top Mode Tabs */
   .stTabs [data-baseweb="tab-list"] {
-    gap: 6px;
-    border-bottom: 2px solid #1F2937;
+    gap: 8px;
+    border-bottom: 2px solid #D1DDD6;
+    margin-bottom: 0.65rem;
   }
   .stTabs [data-baseweb="tab"] {
-    min-height: 3.1rem;
-    padding: 0.55rem 0.9rem;
+    min-height: 3.0rem;
+    padding: 0.5rem 1.0rem;
     font-weight: 800;
-    font-size: 1.02rem;
-    color: #0B1410;
-    background-color: #EDF3EE;
+    font-size: 1.0rem;
+    color: #1E293B;
+    background-color: #E8F0EB;
     border-radius: 10px 10px 0 0;
-    border: 2px solid transparent;
+    border: 1px solid #D1DDD6;
   }
   .stTabs [aria-selected="true"] {
-    background-color: #0B6636 !important;
+    background-color: #0F5132 !important;
     color: #FFFFFF !important;
-    border-color: #063D20 !important;
+    border-color: #0A3622 !important;
   }
-  /* Swing Cue hero card (sunlight high-contrast dark green + pure white + gold accent) */
-  .swing-cue-card {
-    background: #083D22;
-    color: #FFFFFF;
-    border: 3px solid #042213;
-    border-radius: 16px;
-    padding: 1rem 1.25rem;
-    margin-bottom: 0.75rem;
-    text-align: center;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
-  }
-  .swing-cue-label {
-    font-size: 0.82rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #FDE047;
-    margin-bottom: 0.25rem;
-  }
-  .swing-cue-text {
-    font-size: 1.85rem;
-    font-weight: 900;
-    line-height: 1.2;
-    color: #FFFFFF;
-    letter-spacing: 0.02em;
-  }
-  /* Score readout & Hole header banner */
+  /* Hole Banner */
   .hole-banner {
-    background: #0B1410;
+    background: linear-gradient(135deg, #0F5132 0%, #0A3622 100%);
     color: #FFFFFF;
-    border-radius: 12px;
-    padding: 0.55rem 0.75rem;
+    border-radius: 14px;
+    padding: 0.65rem 0.9rem;
     text-align: center;
     font-weight: 800;
+    box-shadow: 0 2px 8px rgba(15, 81, 50, 0.18);
   }
   .hole-banner-title {
-    font-size: 1.35rem;
+    font-size: 1.4rem;
     line-height: 1.15;
   }
   .hole-banner-sub {
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     color: #FDE047;
     font-weight: 700;
   }
+  /* Score Readout Card */
   .score-box {
     background: #FFFFFF;
-    border: 2px solid #0B1410;
+    border: 1.5px solid #CBD5E1;
     border-radius: 12px;
     padding: 0.25rem 0.4rem;
     text-align: center;
-    min-height: 3.35rem;
+    min-height: 3.45rem;
     display: flex;
     flex-direction: column;
     justify-content: center;
   }
   .score-num {
-    font-size: 1.75rem;
+    font-size: 1.85rem;
     font-weight: 900;
     line-height: 1.05;
-    color: #0B1410;
+    color: #0F172A;
   }
   .score-sub {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #1F2937;
+    color: #475569;
     text-transform: uppercase;
   }
-  /* Round stats & Fines tally cards */
+  /* Pre-Shot Routine card in Pro Mode */
+  .swing-cue-card {
+    background: #0F5132;
+    color: #FFFFFF;
+    border-radius: 14px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 0.75rem;
+    text-align: center;
+    box-shadow: 0 2px 8px rgba(15, 81, 50, 0.16);
+  }
+  .swing-cue-label {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #FDE047;
+    margin-bottom: 0.2rem;
+  }
+  .swing-cue-text {
+    font-size: 1.75rem;
+    font-weight: 900;
+    line-height: 1.2;
+    color: #FFFFFF;
+  }
+  /* Stats Grid */
   .stats-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
@@ -174,62 +176,60 @@ SUNLIGHT_CSS = """
     margin: 0.4rem 0 0.6rem 0;
   }
   .stat-tile {
-    background: #F4F7F4;
-    border: 2px solid #0B1410;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
     border-radius: 12px;
     padding: 0.55rem 0.65rem;
     text-align: center;
   }
   .stat-tile.fines-tile {
     background: #FEF3C7;
-    border-color: #92400E;
+    border-color: #D97706;
   }
   .stat-label {
-    font-size: 0.76rem;
+    font-size: 0.75rem;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    color: #1F2937;
+    color: #475569;
   }
   .stat-val {
     font-size: 1.25rem;
     font-weight: 900;
-    color: #0B1410;
+    color: #0F172A;
     line-height: 1.2;
   }
   .stat-sub {
-    font-size: 0.78rem;
-    font-weight: 700;
-    color: #374151;
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #64748B;
   }
-  /* Wind plays-like callout */
   .wind-pill {
     background: #E0F2FE;
-    border: 2px solid #0369A1;
-    border-radius: 12px;
-    padding: 0.6rem 0.85rem;
+    border: 1.5px solid #0284C7;
+    border-radius: 10px;
+    padding: 0.55rem 0.85rem;
     color: #0C4A6E;
     font-weight: 700;
     margin-bottom: 0.6rem;
   }
-  /* Metric cards readability */
   [data-testid="stMetric"] {
-    background: #F4F7F4;
-    border: 2px solid #0B1410;
+    background: #FFFFFF;
+    border: 1px solid #CBD5E1;
     border-radius: 12px;
     padding: 0.65rem 0.85rem;
   }
   [data-testid="stMetricLabel"] {
-    color: #1F2937 !important;
-    font-weight: 800 !important;
+    color: #475569 !important;
+    font-weight: 700 !important;
   }
   [data-testid="stMetricValue"] {
-    color: #0B1410 !important;
+    color: #0F172A !important;
     font-weight: 900 !important;
   }
 </style>
 """
-st.markdown(SUNLIGHT_CSS, unsafe_allow_html=True)
+st.markdown(CLUBHOUSE_CSS, unsafe_allow_html=True)
 
 store = Store(DATA_DIR)
 ss = st.session_state
@@ -295,12 +295,12 @@ rnd = ss.round
 cfg = ss.settings
 sp = SOC.ensure_social_prizes(rnd)
 
-# Default to Level 1 (🍺 2 Beers — Easy Social) so the home screen is clean & non-scary
+# Default to Level 1 (🍺 Easy) for a friendly, uncluttered social landing screen
 if "cut_level" not in ss:
     ss.cut_level = 1
 
 cut = SOC.cut_profile(ss.cut_level)
-if cut["level"] > 0:
+if cut["level"] >= 2:
     st.markdown(
         f"""
         <style>
@@ -470,15 +470,14 @@ def lightning_panel() -> None:
             st.link_button("📞 Call Pro Shop", W.tel_link(phone), width="stretch")
             st.link_button("💬 SMS Pro Shop", W.sms_link(phone, msg), width="stretch")
         else:
-            st.caption("📞 Add Pro Shop in ⚙️ Setup or load a course JSON.")
+            st.caption("📞 Add Pro Shop in ⚙️ Organiser.")
     if stop:
         with st.expander("False alarm?"):
             if st.checkbox("I'm sure it was a false alarm", key="chk_false_alarm"):
                 st.button("Clear lightning timer", on_click=cb_clear_lightning, key="btn_clear_lightning")
 
 
-def weather_banner() -> dict | None:
-    alerts, conditions = gather_weather()
+def render_weather_banner(alerts: list[W.Alert], conditions: dict | None) -> None:
     with st.container(border=True):
         if conditions:
             st.markdown(
@@ -488,7 +487,7 @@ def weather_banner() -> dict | None:
                 + (f" · {cfg.location_name}" if cfg.location_name else "")
             )
         elif cfg.latitude is None:
-            st.caption("📍 Set your course location or load a course JSON in ⚙️ Setup for live Open-Meteo wind, storm, heat and UV.")
+            st.caption("📍 Set your course location or load a course JSON in 🏆 Organiser Mode for live wind & weather alerts.")
         top = [a for a in alerts if a.level != "info"][:3]
         for a in top:
             ALERT_FN[a.level](f"**{a.title}**" + (f": {a.message}" if a.message else "") + (f" [details]({a.link})" if a.link else ""))
@@ -499,11 +498,10 @@ def weather_banner() -> dict | None:
                     st.write(f"- {a.title}" + (f": {a.message}" if a.message else ""))
         lightning_panel()
         st.caption("Not a safety device. The club siren, BOM warnings and your own judgement come first.")
-    return conditions
 
 
 def render_round_stats_card(r, player_name: str | None = None) -> None:
-    """Render the sunlight-readable Round Stats summary (GIR/FIR/putts/penalties + Fines & Shouts)."""
+    """Render the Round Stats summary (GIR/FIR/putts/penalties + Fines & Shouts)."""
     s = ST.round_stats_summary(r, player_name)
     score_val = f"{s.gross_total} ({ST.format_to_par(s.to_par)})" if s.par_played else "—"
     score_sub = f"thru {s.holes_scored} · {s.blow_ups} blow-up{'s' if s.blow_ups != 1 else ''}"
@@ -560,143 +558,132 @@ def render_round_stats_card(r, player_name: str | None = None) -> None:
         st.info(f"🍻 **Shouts on the board:** {shout_names}")
 
 
-# ------------------------------------------------------------------ header & Beer Cut-Level
-st.title("⛳ Rusty's Social Golf & Caddy")
+# Pre-compute weather silently so Player Mode stays spotless unless a lightning stop-play is active
+weather_alerts, weather_conditions = gather_weather()
+live_wind = W.extract_wind(weather_conditions)
+
+# ------------------------------------------------------------------ Clean Header
+st.title("⛳ Social Golf Day")
 course_meta = f"{rnd.course.name} · Par {rnd.course.par} · {rnd.course.total_distance_m} m"
 if rnd.course.tee:
     course_meta += f" ({rnd.course.tee})"
 st.caption(course_meta)
 
-cut_opts = [c["level"] for c in SOC.CUT_LEVELS]
-chosen_cut = st.pills(
-    "🍺 How deep are you? (Bigger buttons & simpler instructions as you go)",
-    cut_opts,
-    default=ss.cut_level,
-    format_func=lambda lvl: SOC.cut_profile(lvl)["short"],
-    selection_mode="single",
-    key="cut_level_pills",
-)
-if chosen_cut is not None and chosen_cut != ss.cut_level:
-    ss.cut_level = chosen_cut
-    st.rerun()
+# Only show lightning alert at top when active
+stop_play_now, rem_sec_now = W.lightning_status(rnd.lightning_last, time.time())
+if stop_play_now:
+    st.error(f"⚡ **STOP PLAY: SEEK SHELTER.** All clear in **{W.format_countdown(rem_sec_now)}** (manage in 🧠 Pro & Weather).")
 
-cut = SOC.cut_profile(ss.cut_level)
-cut_level = cut["level"]
+# 3 Clean Top-Level Modes
+mode_player, mode_org, mode_pro = st.tabs(["🍺 Player", "🏆 Organiser", "🧠 Pro & Weather"])
 
-if cut_level == 3:
-    st.markdown(
-        f"<div class='swing-cue-card' style='background:#7C2D12;border-color:#431407;'>"
-        f"<div class='swing-cue-label'>🍺🍺🍺 FULL PISSHEAD MODE</div>"
-        f"<div class='swing-cue-text'>{html.escape(cut['prompt'])}</div>"
-        f"</div>",
-        unsafe_allow_html=True,
+
+# ==============================================================================
+# MODE 1: PLAYER MODE (Clean, Friendly, Pisshead-Proof Fairway View)
+# ==============================================================================
+with mode_player:
+    ss.setdefault("round_type", "friendly")
+    ss.setdefault("money_involved", False)
+
+    top_l, top_m, top_r = st.columns([1.5, 1.0, 1.7])
+    chosen_rt = top_l.pills(
+        "Round Type",
+        ["friendly", "event"],
+        default=ss.round_type,
+        format_func=lambda k: "🤝 Friendly" if k == "friendly" else "🏆 Social Event",
+        selection_mode="single",
+        key="round_type_pills",
+        label_visibility="collapsed",
     )
-elif cut_level >= 1:
-    st.info(f"**{cut['label']}:** {cut['prompt']}")
+    if chosen_rt is not None and chosen_rt != ss.round_type:
+        ss.round_type = chosen_rt
+        st.rerun()
 
-if cut_level == 0:
-    conditions = weather_banner()
-else:
-    conditions = None
-    with st.expander("🌤️ Weather & Thunder Safety (tap if needed)", expanded=False):
-        conditions = weather_banner()
-live_wind = W.extract_wind(conditions)
+    money_on = top_m.toggle("💵 Money / Fines", value=ss.money_involved, key="money_involved_toggle")
+    if money_on != ss.money_involved:
+        ss.money_involved = money_on
+        st.rerun()
 
-if cut_level == 3:
-    # Full Pisshead Mode: zero tabs, giant score buttons + novelty prize quick-tap + clubhouse tally
-    h = rnd.current_hole
-    hole = rnd.course.hole(h)
-    team = rnd.is_team_scoring
-
-    n1, n2, n3 = st.columns([1.2, 2.0, 1.2])
-    n1.button("◀ BACK", on_click=cb_hole, args=(-1,), disabled=h <= 1, key="ph_prev", width="stretch")
-    n2.markdown(
-        f"<div class='hole-banner'>"
-        f"<div class='hole-banner-title' style='font-size:1.7rem;'>HOLE {h}</div>"
-        f"<div class='hole-banner-sub' style='font-size:1.1rem;'>PAR {hole.par} · {hole.effective_distance_m} m</div>"
-        f"</div>",
-        unsafe_allow_html=True,
+    beer_opts = [1, 2, 3]
+    default_beer = ss.cut_level if ss.cut_level in beer_opts else 1
+    chosen_beer = top_r.pills(
+        "Beer Level",
+        beer_opts,
+        default=default_beer,
+        format_func=lambda lvl: SOC.cut_profile(lvl)["short"],
+        selection_mode="single",
+        key="cut_level_pills",
+        label_visibility="collapsed",
     )
-    n3.button("NEXT ▶", on_click=cb_hole, args=(1,), disabled=h >= N_HOLES, key="ph_next", type="primary", width="stretch")
+    if chosen_beer is not None and chosen_beer != ss.cut_level:
+        ss.cut_level = chosen_beer
+        st.rerun()
 
-    st.markdown("")
-    entities = rnd.scoring_entities()
-    for i, name in enumerate(entities):
-        has = rnd.has_score(name, h, team)
-        val = rnd.gross(name, h, team) if has else None
-        strokes_txt = "—" if not has else ("P/U" if val is None else str(val))
-        st.markdown(f"### {name}")
-        pc = st.columns([1.3, 1.4, 1.3])
-        pc[0].button("−", key=f"ph_minus_{i}", on_click=cb_adjust, args=(name, -1, team), width="stretch")
-        pc[1].markdown(
-            f"<div class='score-box'><div class='score-num'>{strokes_txt}</div></div>",
+    round_type = ss.round_type
+    cut = SOC.cut_profile(ss.cut_level)
+    cut_level = cut["level"]
+
+    if cut_level == 3:
+        st.markdown(
+            f"<div class='swing-cue-card' style='background:#7C2D12;padding:0.65rem 1rem;'>"
+            f"<div class='swing-cue-label'>🍺🍺🍺 FULL SEND</div>"
+            f"<div class='swing-cue-text' style='font-size:1.45rem;'>{html.escape(cut['prompt'])}</div>"
+            f"</div>",
             unsafe_allow_html=True,
         )
-        pc[2].button("+", key=f"ph_plus_{i}", on_click=cb_adjust, args=(name, 1, team), type="primary", width="stretch")
+    elif cut_level == 2:
+        st.caption(f"🍺🍺 **Half-Cut:** {cut['prompt']}")
 
-    # Quick 1-tap Long Drive / NTP on this hole if active
-    if h in sp.get("ld_holes", []):
-        cur_ld = sp["long_drives"].get(str(h), {}).get("player")
-        pick_ld = st.pills(
-            f"💥 WHO HIT LONGEST DRIVE ON HOLE {h}?",
-            rnd.player_names,
-            default=cur_ld if cur_ld in rnd.player_names else None,
-            selection_mode="single",
-            key=f"ph_ld_{h}",
-        )
-        if pick_ld != cur_ld:
-            SOC.set_long_drive_winner(rnd, h, pick_ld or "")
-            save_round()
-            st.rerun()
+    # 10-second Quick-Start card only when starting fresh on the generic default club
+    if cut_level <= 1 and not rnd.scores and not rnd.team_scores and rnd.course.name == "My Club":
+        with st.container(border=True):
+            st.markdown("**👋 Quick Start**")
+            qc1, qc2 = st.columns([1.4, 2.0])
+            mangrove_path = CR.DEFAULT_COURSES_DIR / "mangrove_mountain.json"
+            if mangrove_path.exists() and qc1.button(
+                "⛳ Load Mangrove Mountain",
+                key="qs_load_mangrove",
+                type="primary",
+                width="stretch",
+            ):
+                loaded_c = CR.load_course_file(mangrove_path)
+                CR.apply_course_to_settings(cfg, loaded_c, rnd)
+                save_settings()
+                save_round()
+                st.rerun()
+            with qc2:
+                qa1, qa2, qa3 = st.columns([2, 1.1, 1.1])
+                mate_name = qa1.text_input("Add mate", placeholder="Mate's name", key="qs_mate_name", label_visibility="collapsed")
+                mate_hcp = qa2.number_input("HCP", 0.0, 54.0, 18.0, 1.0, key="qs_mate_hcp", label_visibility="collapsed")
+                if qa3.button("➕ Add", key="qs_add_mate", width="stretch") and mate_name.strip():
+                    clean_mate = mate_name.strip()
+                    if clean_mate not in rnd.player_names:
+                        rnd.players.append(Player(clean_mate, float(mate_hcp)))
+                        cfg.players = copy.deepcopy(rnd.players)
+                        save_settings()
+                        save_round()
+                        st.rerun()
 
-    if h in sp.get("ntp_holes", []):
-        cur_ntp = sp["ntps"].get(str(h), {}).get("player")
-        pick_ntp = st.pills(
-            f"🎯 WHO WAS CLOSEST TO PIN ON HOLE {h}?",
-            rnd.player_names,
-            default=cur_ntp if cur_ntp in rnd.player_names else None,
-            selection_mode="single",
-            key=f"ph_ntp_{h}",
-        )
-        if pick_ntp != cur_ntp:
-            SOC.set_ntp_winner(rnd, h, pick_ntp or "")
-            save_round()
-            st.rerun()
-
-    st.divider()
-    with st.expander("🏆 SHOW WINNERS & 19TH-HOLE BAR TAB", expanded=False):
-        st.code(SOC.clubhouse_presentation_text(rnd, cfg.fines_mode), language=None)
-    st.stop()
-
-if cut_level == 2:
-    tab_card, tab_games, tab_fines = st.tabs(["📝 Score", "🏆 Games & Prizes", "🍻 19th & Tally"])
-    tab_caddy = None
-    tab_setup = None
-else:
-    tab_card, tab_games, tab_fines, tab_caddy, tab_setup = st.tabs(
-        ["📝 Scorecard", "🏆 Games & Prizes", "🍻 Fines & 19th", "🧠 Caddy", "⚙️ Setup"]
-    )
-
-# ------------------------------------------------------------------ scorecard
-with tab_card:
     h = rnd.current_hole
     hole = rnd.course.hole(h)
     team = rnd.is_team_scoring
 
+    # Hole Navigation Banner
     n1, n2, n3 = st.columns([1.1, 2.2, 1.1])
     n1.button("◀ Prev", on_click=cb_hole, args=(-1,), disabled=h <= 1, key="btn_prev", width="stretch")
     bearing_txt = f" · {C.nearest_compass_point(hole.bearing_deg)}" if hole.bearing_deg is not None else ""
     n2.markdown(
         f"<div class='hole-banner'>"
         f"<div class='hole-banner-title'>Hole {h} · Par {hole.par}</div>"
-        f"<div class='hole-banner-sub'>{hole.effective_distance_m} m · SI {hole.stroke_index}{bearing_txt}</div>"
+        f"<div class='hole-banner-sub'>{hole.effective_distance_m} m · HCP {hole.stroke_index}{bearing_txt}</div>"
         f"</div>",
         unsafe_allow_html=True,
     )
-    n3.button("Next ▶", on_click=cb_hole, args=(1,), disabled=h >= N_HOLES, key="btn_next", width="stretch")
+    n3.button("Next ▶", on_click=cb_hole, args=(1,), disabled=h >= N_HOLES, key="btn_next", type="primary", width="stretch")
 
+    # Compact Live GPS strip (only shown when green GPS is mapped)
     if cut_level <= 2 and hole.has_green_gps:
-        with st.expander("📍 Live GPS Rangefinder", expanded=cut_level <= 1):
+        with st.expander("📍 Live GPS Distance to Green", expanded=cut_level <= 1):
             card_gps_res = GPS.gps_locator_widget(
                 show_mapper_buttons=False,
                 hole_label=f"Hole {h}",
@@ -735,11 +722,11 @@ with tab_card:
                 args=(h, key),
             )
 
+    # Clean Player Score Cards
     entities = rnd.scoring_entities()
     if not entities:
-        st.warning("Set up Ambrose teams in 🏆 Games first." if team else "Add players in ⚙️ Setup.")
+        st.warning("Set up Ambrose teams or add players in 🏆 Organiser Mode.")
     for i, name in enumerate(entities):
-        c = st.columns([2.2, 1.2, 1.3, 1.2, 1.0, 0.9])
         has = rnd.has_score(name, h, team)
         val = rnd.gross(name, h, team) if has else None
         strokes_txt = "—" if not has else ("P/U" if val is None else str(val))
@@ -750,615 +737,179 @@ with tab_card:
                 diff, f"+{diff}" if diff > 0 else str(diff)
             )
         tot, played, _ = rnd.total_gross(name, team)
-        c[0].markdown(f"**{name}**  \n{tot} thru {played}")
-        c[1].button("−", key=f"minus_{i}", on_click=cb_adjust, args=(name, -1, team), width="stretch")
-        c[2].markdown(
-            f"<div class='score-box'><div class='score-num'>{strokes_txt}</div>"
-            f"<div class='score-sub'>{sub or '&nbsp;'}</div></div>",
-            unsafe_allow_html=True,
-        )
-        c[3].button("+", key=f"plus_{i}", on_click=cb_adjust, args=(name, 1, team), type="primary", width="stretch")
-        c[4].button("P/U", key=f"pu_{i}", on_click=cb_pickup, args=(name, team), help="Pick up / no return", width="stretch")
-        c[5].button("✖", key=f"clr_{i}", on_click=cb_clear, args=(name, team), help="Clear this hole", width="stretch")
 
-    # Quick 1-tap Long Drive / Nearest the Pin right on the hole
-    if h in sp.get("ld_holes", []) and rnd.player_names:
-        cur_ld = sp["long_drives"].get(str(h), {}).get("player")
-        pick_ld = st.pills(
-            f"💥 Longest Drive — Hole {h}",
-            rnd.player_names,
-            default=cur_ld if cur_ld in rnd.player_names else None,
-            selection_mode="single",
-            key=f"sc_ld_{h}",
-        )
-        if pick_ld != cur_ld:
-            SOC.set_long_drive_winner(rnd, h, pick_ld or "")
-            save_round()
-            st.rerun()
+        with st.container(border=True):
+            hdr_l, hdr_r = st.columns([2, 1])
+            hdr_l.markdown(f"**{name}**")
+            hdr_r.markdown(
+                f"<div style='text-align:right;color:#475569;font-weight:700;'>{tot} thru {played}</div>",
+                unsafe_allow_html=True,
+            )
+            sc1, sc2, sc3 = st.columns([1.2, 1.4, 1.2])
+            sc1.button("−", key=f"minus_{i}", on_click=cb_adjust, args=(name, -1, team), width="stretch")
+            sc2.markdown(
+                f"<div class='score-box'><div class='score-num'>{strokes_txt}</div>"
+                f"<div class='score-sub'>{sub or '&nbsp;'}</div></div>",
+                unsafe_allow_html=True,
+            )
+            sc3.button("+", key=f"plus_{i}", on_click=cb_adjust, args=(name, 1, team), type="primary", width="stretch")
 
-    if h in sp.get("ntp_holes", []) and rnd.player_names:
-        cur_ntp = sp["ntps"].get(str(h), {}).get("player")
-        pick_ntp = st.pills(
-            f"🎯 Nearest the Pin (NTP) — Hole {h}",
-            rnd.player_names,
-            default=cur_ntp if cur_ntp in rnd.player_names else None,
-            selection_mode="single",
-            key=f"sc_ntp_{h}",
-        )
-        if pick_ntp != cur_ntp:
-            SOC.set_ntp_winner(rnd, h, pick_ntp or "")
-            save_round()
-            st.rerun()
+            if cut_level <= 1:
+                ac1, ac2 = st.columns(2)
+                ac1.button("Pick Up (P/U)", key=f"pu_{i}", on_click=cb_pickup, args=(name, team), width="stretch")
+                ac2.button("Clear", key=f"clr_{i}", on_click=cb_clear, args=(name, team), width="stretch")
 
-    # One-tap Hole Stats (FIR / GIR / Putts / Penalties) — hidden at 6+ beers, collapsed at 2 beers
-    stats_player: str | None = None
-    if not team and rnd.players and cut_level <= 1:
-        if len(rnd.players) == 1:
-            stats_player = rnd.players[0].name
-        else:
-            stats_player = st.selectbox("Track hole stats for", rnd.player_names, key="stats_player_sel")
-        hst = rnd.get_hole_stats(stats_player, h)
-        stats_box = (
-            st.container(border=True)
-            if cut_level == 0
-            else st.expander(f"🎯 Detailed Hole {h} Stats — {stats_player} (Optional)", expanded=False)
-        )
-        with stats_box:
-            if cut_level == 0:
-                st.markdown(f"**🎯 Hole {h} Stats — {stats_player}**")
-            st1, st2 = st.columns(2)
-            with st1:
-                if hole.par >= 4:
-                    f1, f2 = st.columns(2)
-                    f1.button(
-                        "✅ FW Hit" if hst["fir"] is True else "FW Hit",
-                        key="btn_fir_hit",
-                        type="primary" if hst["fir"] is True else "secondary",
-                        on_click=cb_toggle_fir,
-                        args=(stats_player, True),
-                        width="stretch",
-                    )
-                    f2.button(
-                        "❌ FW Miss" if hst["fir"] is False else "FW Miss",
-                        key="btn_fir_miss",
-                        type="primary" if hst["fir"] is False else "secondary",
-                        on_click=cb_toggle_fir,
-                        args=(stats_player, False),
-                        width="stretch",
-                    )
-                else:
-                    st.info("Par 3 — Fairway N/A")
-            with st2:
-                g1, g2 = st.columns(2)
-                g1.button(
-                    "✅ GIR" if hst["gir"] is True else "GIR",
-                    key="btn_gir_hit",
-                    type="primary" if hst["gir"] is True else "secondary",
-                    on_click=cb_toggle_gir,
-                    args=(stats_player, True),
-                    width="stretch",
-                )
-                g2.button(
-                    "❌ GIR Miss" if hst["gir"] is False else "GIR Miss",
-                    key="btn_gir_miss",
-                    type="primary" if hst["gir"] is False else "secondary",
-                    on_click=cb_toggle_gir,
-                    args=(stats_player, False),
-                    width="stretch",
-                )
+    # 1-Tap Novelty Prizes right on the hole ONLY in Social Event mode
+    if round_type == "event":
+        if h in sp.get("ld_holes", []) and rnd.player_names:
+            cur_ld = sp["long_drives"].get(str(h), {}).get("player")
+            pick_ld = st.pills(
+                f"💥 Longest Drive — Hole {h}",
+                rnd.player_names,
+                default=cur_ld if cur_ld in rnd.player_names else None,
+                selection_mode="single",
+                key=f"sc_ld_{h}",
+            )
+            if pick_ld != cur_ld:
+                SOC.set_long_drive_winner(rnd, h, pick_ld or "")
+                save_round()
+                st.rerun()
 
-            p1, p2 = st.columns(2)
-            with p1:
-                pm, pv, pp = st.columns([1, 1.2, 1])
-                pm.button("−", key="btn_putts_minus", on_click=cb_adjust_putts, args=(stats_player, -1), width="stretch")
-                putts_disp = "—" if hst["putts"] is None else str(hst["putts"])
-                pv.markdown(
-                    f"<div class='score-box'><div class='score-num'>{putts_disp}</div>"
-                    f"<div class='score-sub'>PUTTS</div></div>",
-                    unsafe_allow_html=True,
-                )
-                pp.button("+", key="btn_putts_plus", on_click=cb_adjust_putts, args=(stats_player, 1), width="stretch")
-            with p2:
-                xm, xv, xp = st.columns([1, 1.2, 1])
-                xm.button("−", key="btn_pen_minus", on_click=cb_adjust_penalties, args=(stats_player, -1), width="stretch")
-                xv.markdown(
-                    f"<div class='score-box'><div class='score-num'>{hst['penalties']}</div>"
-                    f"<div class='score-sub'>PENALTIES</div></div>",
-                    unsafe_allow_html=True,
-                )
-                xp.button("+", key="btn_pen_plus", on_click=cb_adjust_penalties, args=(stats_player, 1), width="stretch")
+        if h in sp.get("ntp_holes", []) and rnd.player_names:
+            cur_ntp = sp["ntps"].get(str(h), {}).get("player")
+            pick_ntp = st.pills(
+                f"🎯 Nearest the Pin (NTP) — Hole {h}",
+                rnd.player_names,
+                default=cur_ntp if cur_ntp in rnd.player_names else None,
+                selection_mode="single",
+                key=f"sc_ntp_{h}",
+            )
+            if pick_ntp != cur_ntp:
+                SOC.set_ntp_winner(rnd, h, pick_ntp or "")
+                save_round()
+                st.rerun()
 
     done = len(rnd.holes_complete(team=team))
     st.progress(done / N_HOLES, text=f"{done}/{N_HOLES} holes complete")
     if rnd.is_complete():
         if rnd.finished_at:
-            st.success("🏁 Round finished. Head to 💸 Fines & 19th to settle up.")
+            st.success("🏁 Round finished! Check **🏆 Organiser** or toggle **💵 Money / Fines** to settle up.")
         else:
-            st.button("🏁 Finish round", on_click=cb_finish, type="primary", key="btn_finish", width="stretch")
+            st.button("🏁 Finish Round", on_click=cb_finish, type="primary", key="btn_finish", width="stretch")
 
-    # Round Stats Summary (shown at 0-2 beers; kept super clean at 6+ beers)
-    if cut_level <= 1:
-        render_round_stats_card(rnd, stats_player)
+    # Clean collapsed drawers: adapted to Friendly vs Social Event and Money ON/OFF
+    if round_type == "event" and cut_level <= 2:
+        with st.expander("🏆 Live Prizes, Secret 9 & Leaderboards", expanded=False):
+            for res in G.compute_all(rnd):
+                st.markdown(f"**{res.title}**")
+                if res.error:
+                    st.caption(res.error)
+                elif res.standings:
+                    st.dataframe(res.standings, hide_index=True, width="stretch")
+                for n in res.notes:
+                    st.caption(n)
 
-    if cut_level == 0:
-        st.button("🔄 Start new round (archives this one)", on_click=cb_new_round, key="btn_new_round", width="stretch")
+            with st.expander("🔔 Bingo Bango Bongo (Current Hole)", expanded=False):
+                cur_bbb = sp["bbb"].get(str(h), {})
+                bc1, bc2, bc3 = st.columns(3)
+                for col, slot, title in (
+                    (bc1, "bingo", f"Bingo H{h} (1st on)"),
+                    (bc2, "bango", f"Bango H{h} (Closest)"),
+                    (bc3, "bongo", f"Bongo H{h} (1st in)"),
+                ):
+                    val = col.selectbox(
+                        title,
+                        ["—"] + rnd.player_names,
+                        index=(rnd.player_names.index(cur_bbb[slot]) + 1) if cur_bbb.get(slot) in rnd.player_names else 0,
+                        key=f"bbb_{h}_{slot}",
+                    )
+                    if (val != "—" and val != cur_bbb.get(slot)) or (val == "—" and cur_bbb.get(slot)):
+                        SOC.set_bbb_point(rnd, h, slot, "" if val == "—" else val)
+                        save_round()
+                bbb_rows = SOC.bbb_standings(rnd)
+                if bbb_rows:
+                    st.dataframe(bbb_rows, hide_index=True, width="stretch")
 
-# ------------------------------------------------------------------ caddy
-if tab_caddy is not None:
-  with tab_caddy:
-    # 1. Editable Pre-Shot Routine / Swing Cue card right at the top of the Caddy tab
-    active_cue = normalise_swing_cue(rnd.swing_cue or cfg.swing_cue)
-    st.markdown(
-        f"""
-        <div class="swing-cue-card">
-          <div class="swing-cue-label">🎯 Pre-Shot Routine · Swing Cue</div>
-          <div class="swing-cue-text">{html.escape(active_cue)}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-    with st.expander("✏️ Edit swing cue"):
-        ec1, ec2 = st.columns([3, 1.2])
-        ec1.text_input(
-            "Pre-Shot Routine / Swing Cue",
-            value=active_cue,
-            key="caddy_swing_cue_input",
-            label_visibility="collapsed",
-            placeholder=DEFAULT_SWING_CUE,
-        )
-        ec2.button(
-            "💾 Save cue",
-            key="btn_save_cue_inline",
-            type="primary",
-            on_click=cb_save_cue_inline,
-            args=("caddy_swing_cue_input",),
-            width="stretch",
-        )
+            naga = SOC.naga_award(rnd)
+            if naga:
+                st.info(f"🥄 **NAGA / Wooden Spoon Leader:** {naga['player']} ({naga['stableford_pts']} pts)")
+    elif len(entities) >= 2 and cut_level <= 2:
+        with st.expander("📊 Group Leaderboard", expanded=False):
+            lb_rows = []
+            for name in entities:
+                tot, played, pus = rnd.total_gross(name, team)
+                lb_rows.append({"Player": name, "Gross": tot, "Holes": played, "P/U": pus})
+            lb_rows.sort(key=lambda r: (-r["Holes"], r["Gross"]))
+            st.dataframe(lb_rows, hide_index=True, width="stretch")
 
-    hole = rnd.course.hole(rnd.current_hole)
-    default_dist = hole.effective_distance_m
-    default_compass = C.nearest_compass_point(hole.bearing_deg)
-    hole_sig = (rnd.round_id, rnd.course.name, rnd.current_hole, default_dist, hole.bearing_deg)
-    if ss.get("_cad_hole_sig") != hole_sig:
-        ss._cad_hole_sig = hole_sig
-        ss.cad_dist = default_dist
-        ss.cad_shot_bearing = default_compass
-    elif "cad_dist" not in ss:
-        ss.cad_dist = default_dist
-    if "cad_shot_bearing" not in ss:
-        ss.cad_shot_bearing = default_compass
+    if money_on:
+        with st.expander("🍻 Fines, Shouts & 19th-Hole Settlement", expanded=False):
+            tally = ST.fines_and_shouts_tally(rnd)
+            fc1, fc2, fc3 = st.columns(3)
+            fc1.metric("Running Fines", S.money(tally["total_cents"]))
+            fc2.metric("Offences", str(tally["count"]))
+            fc3.metric("Shouts Owed", str(tally["shouts_count"]))
 
-    bearing_badge = f" · Bearing {default_compass}" if hole.bearing_deg is not None else ""
-    st.subheader(f"Hole {rnd.current_hole} · Par {hole.par} · {default_dist} m · SI {hole.stroke_index}{bearing_badge}")
-
-    # Open-Meteo Wind Plays-Like adjuster
-    use_live_wind = False
-    shot_bearing_deg: float | None = None
-    wind_dir_deg: float | None = None
-    gust_kmh: float | None = None
-    wind_dir_manual = "None"
-
-    if live_wind:
-        gust_txt = f" · Gusts {live_wind['gust_kmh']:.0f} km/h" if live_wind["gust_kmh"] is not None else ""
-        st.markdown(
-            f"<div class='wind-pill'>💨 Live Open-Meteo Wind: "
-            f"{live_wind['wind_kmh']:.0f} km/h from {live_wind['compass']} ({live_wind['wind_dir_deg']:.0f}°)"
-            f"{gust_txt}</div>",
-            unsafe_allow_html=True,
-        )
-        wind_mode = st.radio(
-            "Wind plays-like source",
-            ["Live Open-Meteo wind", "Manual wind"],
-            horizontal=True,
-            key="cad_wind_mode",
-        )
-        use_live_wind = wind_mode == "Live Open-Meteo wind"
-    else:
-        st.caption("💨 Set a location or load a local course JSON in ⚙️ Setup to auto-adjust plays-like distance from live Open-Meteo wind.")
-
-    a1, a2, a3 = st.columns(3)
-    distance = a1.number_input("Distance to pin (m)", min_value=10, max_value=650, step=5, key="cad_dist")
-
-    if use_live_wind and live_wind:
-        compass_opts = list(C.COMPASS_BEARINGS)
-        shot_dir_label = a2.selectbox(
-            "Shot direction (towards pin)",
-            compass_opts,
-            key="cad_shot_bearing",
-            help="Auto-filled from course hole bearing when available.",
-        )
-        shot_bearing_deg = C.COMPASS_BEARINGS[shot_dir_label]
-        wind_kmh = live_wind["wind_kmh"]
-        wind_dir_deg = live_wind["wind_dir_deg"]
-        gust_kmh = live_wind["gust_kmh"]
-        a3.metric("Live wind", f"{wind_kmh:.0f} km/h", f"from {live_wind['compass']}", delta_color="off")
-    else:
-        default_wind = int(round(live_wind["wind_kmh"])) if live_wind else 10
-        wind_kmh = float(a2.slider("Wind (km/h)", 0, 60, min(60, default_wind), key="cad_wind"))
-        wind_dir_manual = a3.selectbox("Wind relative to shot", C.WIND_DIRECTIONS, key="cad_wdir")
-
-    b1, b2, b3 = st.columns(3)
-    elevation = b1.number_input("Elevation change (m, uphill +)", -40, 40, 0, key="cad_elev")
-    pressure = b2.slider("Mental pressure (1-10)", 1, 10, 5, key="cad_press")
-    miss_idx = C.MISSES.index(cfg.typical_miss) if cfg.typical_miss in C.MISSES else 0
-    miss = b3.selectbox("Typical miss", C.MISSES, index=miss_idx, key="cad_miss")
-
-    # Lie / Turf & Bag Mode (Full Bag vs 3-Club Challenge)
-    c1, c2 = st.columns([1.2, 1.8])
-    lie = c1.selectbox("Lie / Turf (Mangrove slopes & tight grass)", list(RF.LIE_CONDITIONS), key="cad_lie")
-    bag_mode = c2.radio(
-        "Bag mode",
-        ["Full Bag", "🏆 3-Club Challenge (3W / 7I / 60°)"],
-        horizontal=True,
-        key="cad_bag_mode",
-    )
-
-    lie_delta_m, lie_tip = RF.LIE_CONDITIONS.get(lie, (0.0, ""))
-
-    # Live Phone GPS + Course Green Rangefinder (Front / Middle / Back + Shot Distance Tracker)
-    with st.expander("📍 GPS Rangefinder (Live Phone GPS & Shot Tracker)", expanded=hole.has_green_gps):
-        caddy_gps_res = GPS.gps_locator_widget(
-            show_mapper_buttons=False,
-            hole_label=f"Hole {rnd.current_hole}",
-            key="caddy_gps",
-        )
-        live_fix = ingest_gps_fix(caddy_gps_res)
-        mapped_targets = MP.hole_green_targets(hole)
-
-        if mapped_targets is None:
-            st.info(
-                f"Hole {rnd.current_hole} green isn't GPS-mapped yet. "
-                "Open **⚙️ Setup → Course GPS Mapper** to click it on satellite or Walk-and-Tap on course."
-            )
-
-        base_lat = float(cfg.latitude) if cfg.latitude is not None else -33.2911
-        base_lon = float(cfg.longitude) if cfg.longitude is not None else 151.2378
-        default_plat = live_fix.lat if live_fix is not None else base_lat - 0.0012
-        default_plon = live_fix.lon if live_fix is not None else base_lon
-        default_glat = mapped_targets.middle_lat if mapped_targets is not None else base_lat
-        default_glon = mapped_targets.middle_lon if mapped_targets is not None else base_lon
-
-        with st.expander("Manual Lat/Lon Override (optional desk testing)", expanded=False):
-            g1, g2, g3, g4 = st.columns(4)
-            p_lat = g1.number_input("Player Lat", value=default_plat, format="%.6f", step=0.0001, key="rf_plat")
-            p_lon = g2.number_input("Player Lon", value=default_plon, format="%.6f", step=0.0001, key="rf_plon")
-            g_lat = g3.number_input("Green Mid Lat", value=default_glat, format="%.6f", step=0.0001, key="rf_glat")
-            g_lon = g4.number_input("Green Mid Lon", value=default_glon, format="%.6f", step=0.0001, key="rf_glon")
-
-        player_fix = live_fix or RF.GPSFix(lat=p_lat, lon=p_lon, accuracy_m=5.0)
-        targets_use = mapped_targets or RF.GreenTargets(middle_lat=g_lat, middle_lon=g_lon)
-
-        rf_reading = RF.compute_rangefinder_reading(
-            player_fix,
-            targets_use,
-            wind_kmh=wind_kmh,
-            wind_dir=wind_dir_manual,
-            wind_dir_deg=wind_dir_deg if use_live_wind else None,
-            elevation_override_m=float(elevation) if elevation != 0 or player_fix.elevation_m is None or targets_use.green_elevation_m is None else None,
-            lie=lie,
-        )
-        r1, r2, r3, r4 = st.columns(4)
-        r1.metric("Front", f"{rf_reading.front_m} m", f"plays {rf_reading.plays_like_front_m} m", delta_color="off")
-        r2.metric("Middle", f"{rf_reading.middle_m} m", f"plays {rf_reading.plays_like_middle_m} m", delta_color="off")
-        r3.metric("Back", f"{rf_reading.back_m} m", f"plays {rf_reading.plays_like_back_m} m", delta_color="off")
-        r4.metric("Bearing", f"{rf_reading.compass} ({rf_reading.bearing_deg:.0f}°)", rf_reading.accuracy_badge, delta_color="off")
-
-        sb1, sb2, sb3 = st.columns(3)
-        if sb1.button("📌 Use GPS Middle Distance", key="rf_use_mid", width="stretch"):
-            ss.cad_dist = max(10, min(650, rf_reading.middle_m))
-            ss.cad_shot_bearing = rf_reading.compass
-            if rf_reading.elevation_delta_m:
-                ss.cad_elev = int(round(max(-40.0, min(40.0, rf_reading.elevation_delta_m))))
-            st.rerun()
-        if sb2.button("⛳ Mark Ball (Start Shot)", key="rf_mark_start", width="stretch"):
-            ss.rf_shot_start = player_fix
-            st.toast(f"Marked ball at {player_fix.lat:.5f}, {player_fix.lon:.5f}")
-        if sb3.button("📏 Measure Shot", key="rf_measure_shot", width="stretch") and ss.get("rf_shot_start"):
-            shot_m = RF.measure_shot_m(ss.rf_shot_start, player_fix)
-            st.success(f"Measured shot distance: **{shot_m} m**")
-
-    if bag_mode.startswith("🏆"):
-        tc1, tc2, tc3 = st.columns(3)
-        w3_c = tc1.number_input("3 Wood carry (m)", 120, 260, 190, 5, key="tc_3w")
-        i7_c = tc2.number_input("7 Iron carry (m)", 80, 190, 135, 5, key="tc_7i")
-        w60_c = tc3.number_input("60° Wedge carry (m)", 30, 110, 65, 5, key="tc_60")
-        three_bag = [["3 Wood", int(w3_c)], ["7 Iron", int(i7_c)], ["60° Wedge", int(w60_c)]]
-        if use_live_wind and live_wind and wind_dir_deg is not None and shot_bearing_deg is not None:
-            pl_total = C.wind_plays_like(distance, wind_kmh, wind_dir_deg, shot_bearing_deg, elevation, gust_kmh).plays_like_m + lie_delta_m
-        else:
-            pl_total = C.plays_like(distance, wind_kmh, wind_dir_manual, elevation) + lie_delta_m
-        tc_shot = RF.recommend_three_club_shot(
-            pl_total,
-            three_clubs=three_bag,
-            lie=lie,
-            wind_kmh=wind_kmh,
-            pressure=pressure,
-        )
-        m1, m2 = st.columns(2)
-        with m1:
-            st.metric("3-Club Play", tc_shot.club, f"{tc_shot.shot_type} · plays like {tc_shot.plays_like_m} m", delta_color="off")
-            st.info(f"**Feel:** {tc_shot.swing_feel}  \n{tc_shot.strategy}" + (f"  \n🧭 {tc_shot.lie_tip}" if tc_shot.lie_tip else ""))
-            st.caption(tc_shot.next_shot)
-        with m2:
-            st.warning(C.mental_state(pressure))
-    else:
-        adv = C.get_caddy_advice(
-            cfg.clubs,
-            hole.par,
-            distance,
-            wind_kmh=wind_kmh,
-            wind_dir=wind_dir_manual,
-            pressure=pressure,
-            miss=miss,
-            elevation_m=elevation + lie_delta_m,
-            wind_dir_deg=wind_dir_deg,
-            shot_bearing_deg=shot_bearing_deg,
-            gust_kmh=gust_kmh,
-        )
-
-        m1, m2 = st.columns(2)
-        with m1:
-            delta_label = f"plays like {adv.plays_like_m} m (carry {adv.carry_m} m)"
-            st.metric("Recommended club", adv.club, delta_label, delta_color="off")
-            if adv.wind_adjustment:
-                wa = adv.wind_adjustment
-                sign = "+" if wa.wind_effect_m >= 0 else ""
-                gust_part = f" · in gusts: **{round(wa.gust_plays_like_m)} m**" if wa.gust_plays_like_m is not None else ""
-                st.markdown(
-                    f"💨 **{wa.relative_label}** ({sign}{round(wa.wind_effect_m)} m wind effect{gust_part})"
+            catalog = F.normalise_catalog(cfg.fines_catalog)
+            who = st.pills("Who copped it?", rnd.player_names, selection_mode="single", key="fine_who")
+            cols = st.columns(2)
+            for i, ft in enumerate(catalog):
+                cols[i % 2].button(
+                    F.describe(ft),
+                    key=f"fine_{ft['key']}",
+                    disabled=not who,
+                    on_click=cb_fine,
+                    args=(who, ft) if who else None,
+                    type="primary" if ft.get("shout") else "secondary",
+                    width="stretch",
                 )
-            st.info(adv.strategy + (f"  \n{adv.aim_tip}" if adv.aim_tip else "") + (f"  \n🧭 {lie_tip}" if lie_tip else ""))
-            st.caption(adv.next_shot)
-        with m2:
-            st.warning(C.mental_state(pressure))
-
-# ------------------------------------------------------------------ games
-with tab_games:
-    st.subheader("🍻 Aussie Social Novelty Games & Prizes")
-    names = rnd.player_names
-
-    with st.expander("💥 Longest Drive & 🎯 Nearest the Pin (NTP)", expanded=True):
-        if cut_level == 0:
-            hc1, hc2 = st.columns(2)
-            ld_sel = hc1.multiselect(
-                "Longest Drive Holes",
-                list(range(1, N_HOLES + 1)),
-                default=sp.get("ld_holes", []),
-                key="cfg_ld_holes",
-            )
-            ntp_sel = hc2.multiselect(
-                "Nearest the Pin (NTP) Holes",
-                list(range(1, N_HOLES + 1)),
-                default=sp.get("ntp_holes", []),
-                key="cfg_ntp_holes",
-            )
-            if ld_sel != sp.get("ld_holes") or ntp_sel != sp.get("ntp_holes"):
-                sp["ld_holes"] = sorted(ld_sel)
-                sp["ntp_holes"] = sorted(ntp_sel)
-                save_round()
-
-        c_ld, c_ntp = st.columns(2)
-        with c_ld:
-            st.markdown("**💥 Longest Drive Winners**")
-            for lh in sp.get("ld_holes", []):
-                cur = sp["long_drives"].get(str(lh), {})
-                lc1, lc2 = st.columns([1.4, 1])
-                who_ld = lc1.selectbox(
-                    f"Hole {lh} (Par {rnd.course.hole(lh).par})",
-                    ["—"] + names,
-                    index=(names.index(cur["player"]) + 1) if cur.get("player") in names else 0,
-                    key=f"gm_ld_{lh}",
+            if rnd.fines:
+                last = rnd.fines[-1]
+                st.button(
+                    f"↩️ Undo last ({last['player']}: {last['label']})",
+                    on_click=cb_undo_fine,
+                    key="btn_undo_fine",
+                    width="stretch",
                 )
-                note_ld = lc2.text_input("Dist / note", value=cur.get("note", ""), placeholder="e.g. 255m", key=f"gm_ldn_{lh}")
-                if (who_ld != "—" and (who_ld != cur.get("player") or note_ld != cur.get("note", ""))) or (who_ld == "—" and cur.get("player")):
-                    SOC.set_long_drive_winner(rnd, lh, "" if who_ld == "—" else who_ld, note_ld)
-                    save_round()
-        with c_ntp:
-            st.markdown("**🎯 Nearest the Pin (NTP) Winners**")
-            for nh in sp.get("ntp_holes", []):
-                cur = sp["ntps"].get(str(nh), {})
-                nc1, nc2 = st.columns([1.4, 1])
-                who_ntp = nc1.selectbox(
-                    f"Hole {nh} (Par {rnd.course.hole(nh).par})",
-                    ["—"] + names,
-                    index=(names.index(cur["player"]) + 1) if cur.get("player") in names else 0,
-                    key=f"gm_ntp_{nh}",
-                )
-                note_ntp = nc2.text_input("Dist / note", value=cur.get("note", ""), placeholder="e.g. 1.2m", key=f"gm_ntpn_{nh}")
-                if (who_ntp != "—" and (who_ntp != cur.get("player") or note_ntp != cur.get("note", ""))) or (who_ntp == "—" and cur.get("player")):
-                    SOC.set_ntp_winner(rnd, nh, "" if who_ntp == "—" else who_ntp, note_ntp)
-                    save_round()
 
-    with st.expander("🔔 Bingo Bango Bongo (Great for Mixed Handicaps)", expanded=False):
-        st.caption("1 pt First on Green (Bingo) • 1 pt Closest to Pin once all on (Bango) • 1 pt First in Hole (Bongo)")
-        bh = rnd.current_hole
-        cur_bbb = sp["bbb"].get(str(bh), {})
-        bc1, bc2, bc3 = st.columns(3)
-        for col, slot, title in (
-            (bc1, "bingo", f"Bingo H{bh} (1st on)"),
-            (bc2, "bango", f"Bango H{bh} (Closest)"),
-            (bc3, "bongo", f"Bongo H{bh} (1st in)"),
-        ):
-            val = col.selectbox(
-                title,
-                ["—"] + names,
-                index=(names.index(cur_bbb[slot]) + 1) if cur_bbb.get(slot) in names else 0,
-                key=f"bbb_{bh}_{slot}",
-            )
-            if (val != "—" and val != cur_bbb.get(slot)) or (val == "—" and cur_bbb.get(slot)):
-                SOC.set_bbb_point(rnd, bh, slot, "" if val == "—" else val)
-                save_round()
-        bbb_rows = SOC.bbb_standings(rnd)
-        if bbb_rows:
-            st.dataframe(bbb_rows, hide_index=True, width="stretch")
+            st.divider()
+            st.markdown("**🏆 1-Click Clubhouse Presentation Sheet**")
+            st.code(SOC.clubhouse_presentation_text(rnd, cfg.fines_mode), language=None)
 
-    with st.expander("🎲 Secret Nine & 🥄 NAGA (Bradman Trophy)", expanded=False):
-        s9_col1, s9_col2 = st.columns([1.2, 2])
-        if s9_col1.button("🎲 Draw New Secret 9", key="btn_draw_s9", width="stretch"):
+            settlement = S.settle(rnd, cfg.fines_mode)
+            if settlement.transfers:
+                st.markdown(f"**Fewest payments ({len(settlement.transfers)}):**")
+                for t in settlement.transfers:
+                    st.markdown(f"- {t.payer} → **{t.payee}**: {S.money(t.cents)}")
+            else:
+                st.success("All square. Nobody owes anything (yet).")
+
+
+# ==============================================================================
+# MODE 2: ORGANISER MODE (Course Setup, GPS Mapping, Games & Presentation)
+# ==============================================================================
+with mode_org:
+    st.subheader("🏆 Organiser & Clubhouse Control")
+
+    # Clubhouse Mic & New Round
+    with st.container(border=True):
+        st.markdown("**🎤 Clubhouse Presentation & Secret Nine**")
+        s9_c1, s9_c2 = st.columns([1.2, 2])
+        if s9_c1.button("🎲 Draw New Secret 9", key="btn_draw_s9", width="stretch"):
             SOC.draw_secret_nine(rnd, seed=int(time.time() * 1000))
             save_round()
             st.rerun()
-        reveal_s9 = s9_col2.checkbox("Reveal the 9 Secret Holes (Clubhouse Presentation)", value=False, key="chk_reveal_s9")
+        reveal_s9 = s9_c2.checkbox("Reveal the 9 Secret Holes (Clubhouse Mic)", value=False, key="chk_reveal_s9")
         s9_holes, s9_rows = SOC.secret_nine_standings(rnd)
         if reveal_s9:
-            st.success(f"🎲 **Secret 9 Holes Drawn:** {', '.join(str(x) for x in s9_holes)}")
+            st.success(f"🎲 **Secret 9 Holes:** {', '.join(str(x) for x in s9_holes)}")
             st.dataframe(s9_rows, hide_index=True, width="stretch")
-        else:
-            st.info("🔒 Secret 9 holes are locked in — tick **Reveal** in the clubhouse so nobody knows which 9 count!")
 
-        naga = SOC.naga_award(rnd)
-        if naga:
-            st.warning(
-                f"🥄 **Current NAGA / Wooden Spoon Leader:** **{naga['player']}** "
-                f"({naga['stableford_pts']} Stableford pts · {naga['gross']} gross thru {naga['played']})"
-            )
+        with st.expander("📋 Open Presentation Mic Sheet", expanded=False):
+            st.code(SOC.clubhouse_presentation_text(rnd, cfg.fines_mode), language=None)
+        st.button("🔄 Start new round (archives this one)", on_click=cb_new_round, key="btn_new_round", width="stretch")
 
-    st.divider()
-    st.subheader("Main Comp Formats (Stableford, Skins, Ambrose, Wolf, Nassau)")
-    enabled = st.multiselect(
-        "Formats", list(G.GAME_TITLES), default=list(rnd.games), format_func=lambda k: G.GAME_TITLES[k], key="games_enabled"
-    )
-    new_games: dict[str, dict] = {}
-    for key in enabled:
-        old = copy.deepcopy(rnd.games.get(key, {}))
-        with st.expander(G.GAME_TITLES[key], expanded=key not in rnd.games):
-            if key == "stableford":
-                old["stake"] = st.number_input("Stake per player ($)", 0.0, 500.0, float(old.get("stake", 5.0)), 1.0, key="g_sf_stake")
-                old["allowance"] = st.number_input("Handicap allowance", 0.5, 1.0, float(old.get("allowance", 1.0)), 0.05, key="g_sf_allow")
-            elif key == "skins":
-                old["value"] = st.number_input("Value per skin, per opponent ($)", 0.0, 100.0, float(old.get("value", 1.0)), 0.5, key="g_sk_val")
-                old["use_net"] = st.checkbox("Net skins (handicap strokes)", bool(old.get("use_net", True)), key="g_sk_net")
-                old["carryover"] = st.checkbox("Carry over ties", bool(old.get("carryover", True)), key="g_sk_carry")
-            elif key in ("ambrose", "best_ball"):
-                teams = old.get("teams") or []
-                n_teams = st.number_input("Number of teams", 1 if key == "ambrose" else 2, 8, max(len(teams), 2), key=f"g_{key}_n")
-                new_teams = []
-                for t in range(int(n_teams)):
-                    prev = teams[t] if t < len(teams) else {"name": f"Team {t + 1}", "players": []}
-                    tc1, tc2 = st.columns([1, 3])
-                    tname = tc1.text_input("Name", prev["name"], key=f"g_{key}_tn{t}")
-                    tplayers = tc2.multiselect(
-                        "Players",
-                        names,
-                        [p for p in prev["players"] if p in names],
-                        max_selections=None if key == "ambrose" else 2,
-                        key=f"g_{key}_tp{t}",
-                    )
-                    new_teams.append({"name": tname.strip() or f"Team {t + 1}", "players": tplayers})
-                old["teams"] = new_teams
-                old["stake"] = st.number_input("Stake per player ($)", 0.0, 500.0, float(old.get("stake", 5.0)), 1.0, key=f"g_{key}_stake")
-                if key == "best_ball":
-                    old["mode"] = st.radio(
-                        "Scoring",
-                        ["stableford", "stroke"],
-                        index=0 if old.get("mode", "stableford") == "stableford" else 1,
-                        horizontal=True,
-                        key="g_bb_mode",
-                    )
-                    old["allowance"] = st.number_input("Handicap allowance (WHS four-ball: 85%)", 0.5, 1.0, float(old.get("allowance", 0.85)), 0.05, key="g_bb_allow")
-                else:
-                    if new_teams and new_teams[0]["players"]:
-                        st.caption("Team handicap = combined handicaps ÷ (2 × team size). Override the divisor below if your club differs.")
-                    old["divisor"] = st.number_input("Divisor (0 = auto)", 0.0, 20.0, float(old.get("divisor") or 0), 1.0, key="g_am_div") or None
-            elif key == "wolf":
-                old["order"] = st.multiselect("Tee order (exactly 4)", names, [p for p in (old.get("order") or names[:4]) if p in names], max_selections=4, key="g_wolf_order")
-                old["value"] = st.number_input("$ per point", 0.0, 100.0, float(old.get("value", 1.0)), 0.5, key="g_wolf_val")
-                old["lone_multiplier"] = st.number_input("Lone Wolf multiplier", 1, 5, int(old.get("lone_multiplier", 2)), key="g_wolf_mult")
-            elif key == "nassau":
-                sides = old.get("sides") or [names[:1], names[1:2]]
-                s1, s2 = st.columns(2)
-                a = s1.multiselect("Side A", names, [p for p in sides[0] if p in names], max_selections=2, key="g_na_a")
-                b = s2.multiselect("Side B", [n for n in names if n not in a], [p for p in sides[1] if p in names and p not in a], max_selections=2, key="g_na_b")
-                old["sides"] = [a, b]
-                old["stake"] = st.number_input("$ per bet (front / back / overall / presses)", 0.0, 500.0, float(old.get("stake", 5.0)), 1.0, key="g_na_stake")
-                old["auto_press"] = st.checkbox("Auto-press when 2 down", bool(old.get("auto_press", True)), key="g_na_press")
-        new_games[key] = old
-    problems = G.validate_games(new_games)
-    for p in problems:
-        st.error(p)
-    if not problems and new_games != rnd.games:
-        rnd.games = new_games
-        save_round()
-
-    st.divider()
-    st.subheader("Live leaderboards")
-    for res in G.compute_all(rnd):
-        st.markdown(f"**{res.title}**")
-        if res.error:
-            st.warning(res.error)
-            continue
-        if res.standings:
-            st.dataframe(res.standings, hide_index=True, width="stretch")
-        for n in res.notes:
-            st.caption(n)
-
-# ------------------------------------------------------------------ fines & 19th
-with tab_fines:
-    st.subheader("💸 Fines & Shouts")
-    tally = ST.fines_and_shouts_tally(rnd)
-    fc1, fc2, fc3 = st.columns(3)
-    fc1.metric("Running fines", S.money(tally["total_cents"]))
-    fc2.metric("Offences logged", str(tally["count"]))
-    fc3.metric("Shouts owed", str(tally["shouts_count"]))
-
-    catalog = F.normalise_catalog(cfg.fines_catalog)
-    who = st.pills("Who copped it?", rnd.player_names, selection_mode="single", key="fine_who")
-    # 2-column grid for bigger thumb-friendly tap targets on phones
-    cols = st.columns(2)
-    for i, ft in enumerate(catalog):
-        cols[i % 2].button(
-            F.describe(ft),
-            key=f"fine_{ft['key']}",
-            disabled=not who,
-            on_click=cb_fine,
-            args=(who, ft) if who else None,
-            type="primary" if ft.get("shout") else "secondary",
-            width="stretch",
-        )
-    if rnd.fines:
-        last = rnd.fines[-1]
-        st.button(f"↩️ Undo last ({last['player']}: {last['label']})", on_click=cb_undo_fine, key="btn_undo_fine", width="stretch")
-        st.dataframe(
-            [
-                {
-                    "Hole": f.get("hole") or "-",
-                    "Player": f["player"],
-                    "Fine": f"{f.get('emoji', '')} {f['label']}",
-                    "Amount": "Shout" if f.get("shout") and not f["amount_cents"] else S.money(f["amount_cents"]),
-                }
-                for f in reversed(rnd.fines)
-            ],
-            hide_index=True,
-            width="stretch",
-        )
-
-    st.divider()
-    st.subheader("🏆 1-Click Clubhouse Presentation Sheet")
-    st.caption("Read straight off the phone over the clubhouse mic — or tap Copy to drop into WhatsApp:")
-    st.code(SOC.clubhouse_presentation_text(rnd, cfg.fines_mode), language=None)
-
-    st.divider()
-    st.subheader("🍻 19th-hole settlement")
-    settlement = S.settle(rnd, cfg.fines_mode)
-    net_rows = [{"Who": k, "Net": S.money(v)} for k, v in sorted(settlement.net.items(), key=lambda kv: -kv[1])]
-    st.dataframe(net_rows, hide_index=True, width="stretch")
-    for sh in settlement.shouts:
-        st.info(f"🍻 **{sh['player']}** shouts the round ({sh['label']}" + (f", hole {sh['hole']})" if sh.get("hole") else ")"))
-    if settlement.transfers:
-        st.markdown(f"**Fewest payments ({len(settlement.transfers)}):**")
-        for t in settlement.transfers:
-            st.markdown(f"- {t.payer} → **{t.payee}**: {S.money(t.cents)}")
-    else:
-        st.success("All square. Nobody owes anything (yet).")
-    st.caption("Share to the group chat (tap the copy icon):")
-    st.code(S.summary_text(rnd, settlement), language=None)
-
-# ------------------------------------------------------------------ setup
-if tab_setup is not None:
-  with tab_setup:
-    st.subheader("⚙️ Setup")
-
-    # Local Course Data Loader (JSON course templates + upload/export)
+    # Local Course Data Loader
     with st.container(border=True):
         st.markdown("**📂 Local Course Loader (JSON)**")
         course_files = CR.list_course_files([CR.DEFAULT_COURSES_DIR, USER_COURSES_DIR])
@@ -1407,7 +958,7 @@ if tab_setup is not None:
             width="stretch",
         )
 
-    # Course GPS Mapper: Walk-and-Tap (On Course) + Satellite Click-Map (At Desk)
+    # Course GPS Mapper
     with st.container(border=True):
         st.markdown("**🗺️ Course GPS Mapper (Walk-and-Tap + Satellite Click)**")
         mc1, mc2 = st.columns([1.4, 1.6])
@@ -1429,10 +980,6 @@ if tab_setup is not None:
 
         mtab_walk, mtab_sat = st.tabs(["🚶 Walk-and-Tap (On Course)", "🛰️ Satellite Click-Map (At Desk)"])
         with mtab_walk:
-            st.caption(
-                "Stand on the Tee, Front, Middle, or Back edge of the green and tap the matching button. "
-                "Elevation & compass bearing are saved automatically."
-            )
             walk_res = GPS.gps_locator_widget(
                 show_mapper_buttons=True,
                 hole_label=f"Hole {map_h}",
@@ -1493,15 +1040,89 @@ if tab_setup is not None:
             width="stretch",
         )
 
+    # Games & Novelty Holes Setup
+    with st.expander("🎮 Comp Formats & Novelty Holes (Stableford, Ambrose, Skins, LD, NTP)", expanded=False):
+        hc1, hc2 = st.columns(2)
+        ld_sel = hc1.multiselect("Longest Drive Holes", list(range(1, N_HOLES + 1)), default=sp.get("ld_holes", []), key="cfg_ld_holes")
+        ntp_sel = hc2.multiselect("Nearest the Pin (NTP) Holes", list(range(1, N_HOLES + 1)), default=sp.get("ntp_holes", []), key="cfg_ntp_holes")
+        if ld_sel != sp.get("ld_holes") or ntp_sel != sp.get("ntp_holes"):
+            sp["ld_holes"] = sorted(ld_sel)
+            sp["ntp_holes"] = sorted(ntp_sel)
+            save_round()
+
+        names = rnd.player_names
+        enabled = st.multiselect(
+            "Formats", list(G.GAME_TITLES), default=list(rnd.games), format_func=lambda k: G.GAME_TITLES[k], key="games_enabled"
+        )
+        new_games: dict[str, dict] = {}
+        for key in enabled:
+            old = copy.deepcopy(rnd.games.get(key, {}))
+            with st.expander(G.GAME_TITLES[key], expanded=key not in rnd.games):
+                if key == "stableford":
+                    old["stake"] = st.number_input("Stake per player ($)", 0.0, 500.0, float(old.get("stake", 5.0)), 1.0, key="g_sf_stake")
+                    old["allowance"] = st.number_input("Handicap allowance", 0.5, 1.0, float(old.get("allowance", 1.0)), 0.05, key="g_sf_allow")
+                elif key == "skins":
+                    old["value"] = st.number_input("Value per skin, per opponent ($)", 0.0, 100.0, float(old.get("value", 1.0)), 0.5, key="g_sk_val")
+                    old["use_net"] = st.checkbox("Net skins (handicap strokes)", bool(old.get("use_net", True)), key="g_sk_net")
+                    old["carryover"] = st.checkbox("Carry over ties", bool(old.get("carryover", True)), key="g_sk_carry")
+                elif key in ("ambrose", "best_ball"):
+                    teams = old.get("teams") or []
+                    n_teams = st.number_input("Number of teams", 1 if key == "ambrose" else 2, 8, max(len(teams), 2), key=f"g_{key}_n")
+                    new_teams = []
+                    for t in range(int(n_teams)):
+                        prev = teams[t] if t < len(teams) else {"name": f"Team {t + 1}", "players": []}
+                        tc1, tc2 = st.columns([1, 3])
+                        tname = tc1.text_input("Name", prev["name"], key=f"g_{key}_tn{t}")
+                        tplayers = tc2.multiselect(
+                            "Players",
+                            names,
+                            [p for p in prev["players"] if p in names],
+                            max_selections=None if key == "ambrose" else 2,
+                            key=f"g_{key}_tp{t}",
+                        )
+                        new_teams.append({"name": tname.strip() or f"Team {t + 1}", "players": tplayers})
+                    old["teams"] = new_teams
+                    old["stake"] = st.number_input("Stake per player ($)", 0.0, 500.0, float(old.get("stake", 5.0)), 1.0, key=f"g_{key}_stake")
+                    if key == "best_ball":
+                        old["mode"] = st.radio(
+                            "Scoring",
+                            ["stableford", "stroke"],
+                            index=0 if old.get("mode", "stableford") == "stableford" else 1,
+                            horizontal=True,
+                            key="g_bb_mode",
+                        )
+                        old["allowance"] = st.number_input("Handicap allowance (WHS four-ball: 85%)", 0.5, 1.0, float(old.get("allowance", 0.85)), 0.05, key="g_bb_allow")
+                    else:
+                        old["divisor"] = st.number_input("Divisor (0 = auto)", 0.0, 20.0, float(old.get("divisor") or 0), 1.0, key="g_am_div") or None
+                elif key == "wolf":
+                    old["order"] = st.multiselect("Tee order (exactly 4)", names, [p for p in (old.get("order") or names[:4]) if p in names], max_selections=4, key="g_wolf_order")
+                    old["value"] = st.number_input("$ per point", 0.0, 100.0, float(old.get("value", 1.0)), 0.5, key="g_wolf_val")
+                    old["lone_multiplier"] = st.number_input("Lone Wolf multiplier", 1, 5, int(old.get("lone_multiplier", 2)), key="g_wolf_mult")
+                elif key == "nassau":
+                    sides = old.get("sides") or [names[:1], names[1:2]]
+                    s1, s2 = st.columns(2)
+                    a = s1.multiselect("Side A", names, [p for p in sides[0] if p in names], max_selections=2, key="g_na_a")
+                    b = s2.multiselect("Side B", [n for n in names if n not in a], [p for p in sides[1] if p in names and p not in a], max_selections=2, key="g_na_b")
+                    old["sides"] = [a, b]
+                    old["stake"] = st.number_input("$ per bet (front / back / overall / presses)", 0.0, 500.0, float(old.get("stake", 5.0)), 1.0, key="g_na_stake")
+                    old["auto_press"] = st.checkbox("Auto-press when 2 down", bool(old.get("auto_press", True)), key="g_na_press")
+            new_games[key] = old
+        problems = G.validate_games(new_games)
+        for p in problems:
+            st.error(p)
+        if not problems and new_games != rnd.games:
+            rnd.games = new_games
+            save_round()
+
+    # Players, Course, Clubs & Fines Form
     with st.form("setup_form"):
         st.markdown("**🎯 Pre-Shot Routine / Swing Cue**")
         swing_cue_val = st.text_input(
-            "Swing cue shown at the top of the Caddy tab",
+            "Swing cue shown in Pro & Weather",
             value=normalise_swing_cue(cfg.swing_cue),
             key="setup_swing_cue",
             placeholder=DEFAULT_SWING_CUE,
         )
-
         st.markdown("**Players** (defaults for new rounds)")
         players_df = st.data_editor(
             [{"name": p.name, "handicap": p.handicap} for p in cfg.players],
@@ -1640,11 +1261,11 @@ if tab_setup is not None:
             st.rerun()
 
     with st.expander("📍 Find course location"):
-        q = st.text_input("Suburb or town", key="geo_q", placeholder="e.g. Rose Bay")
+        q = st.text_input("Suburb or town", key="geo_q", placeholder="e.g. Mangrove Mountain")
         if q and st.button("Search", key="btn_geo"):
             try:
                 ss.geo_results = W.geocode(q)
-            except Exception as e:  # network errors only affect this helper
+            except Exception as e:
                 st.error(f"Search failed: {e}")
         for j, r in enumerate(ss.get("geo_results", [])):
             if st.button(f"Use {r['label']} ({r['latitude']:.3f}, {r['longitude']:.3f})", key=f"geo_use_{j}"):
@@ -1652,6 +1273,265 @@ if tab_setup is not None:
                 save_settings()
                 st.rerun()
 
-    archived = store.list_archived()
-    if archived:
-        st.caption(f"🗂️ {len(archived)} archived round(s) in {store.rounds_dir}")
+
+# ==============================================================================
+# MODE 3: PRO & WEATHER MODE (Personal Caddy, Stats & Weather/Thunder)
+# ==============================================================================
+with mode_pro:
+    st.subheader("🌤️ Live Weather & Thunder Safety")
+    render_weather_banner(weather_alerts, weather_conditions)
+
+    st.divider()
+    active_cue = normalise_swing_cue(rnd.swing_cue or cfg.swing_cue)
+    st.markdown(
+        f"""
+        <div class="swing-cue-card">
+          <div class="swing-cue-label">🎯 Pre-Shot Routine · Swing Cue</div>
+          <div class="swing-cue-text">{html.escape(active_cue)}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+    with st.expander("✏️ Edit swing cue"):
+        ec1, ec2 = st.columns([3, 1.2])
+        ec1.text_input(
+            "Pre-Shot Routine / Swing Cue",
+            value=active_cue,
+            key="caddy_swing_cue_input",
+            label_visibility="collapsed",
+            placeholder=DEFAULT_SWING_CUE,
+        )
+        ec2.button(
+            "💾 Save cue",
+            key="btn_save_cue_inline",
+            type="primary",
+            on_click=cb_save_cue_inline,
+            args=("caddy_swing_cue_input",),
+            width="stretch",
+        )
+
+    # Detailed Hole Stats (FIR / GIR / Putts / Penalties) + Round Stats
+    pro_h = rnd.current_hole
+    pro_hole = rnd.course.hole(pro_h)
+    stats_player: str | None = None
+    if not rnd.is_team_scoring and rnd.players:
+        if len(rnd.players) == 1:
+            stats_player = rnd.players[0].name
+        else:
+            stats_player = st.selectbox("Track hole stats for", rnd.player_names, key="stats_player_sel")
+        hst = rnd.get_hole_stats(stats_player, pro_h)
+        with st.container(border=True):
+            st.markdown(f"**🎯 Hole {pro_h} Stats — {stats_player}**")
+            st1, st2 = st.columns(2)
+            with st1:
+                if pro_hole.par >= 4:
+                    f1, f2 = st.columns(2)
+                    f1.button(
+                        "✅ FW Hit" if hst["fir"] is True else "FW Hit",
+                        key="btn_fir_hit",
+                        type="primary" if hst["fir"] is True else "secondary",
+                        on_click=cb_toggle_fir,
+                        args=(stats_player, True),
+                        width="stretch",
+                    )
+                    f2.button(
+                        "❌ FW Miss" if hst["fir"] is False else "FW Miss",
+                        key="btn_fir_miss",
+                        type="primary" if hst["fir"] is False else "secondary",
+                        on_click=cb_toggle_fir,
+                        args=(stats_player, False),
+                        width="stretch",
+                    )
+                else:
+                    st.info("Par 3 — Fairway N/A")
+            with st2:
+                g1, g2 = st.columns(2)
+                g1.button(
+                    "✅ GIR" if hst["gir"] is True else "GIR",
+                    key="btn_gir_hit",
+                    type="primary" if hst["gir"] is True else "secondary",
+                    on_click=cb_toggle_gir,
+                    args=(stats_player, True),
+                    width="stretch",
+                )
+                g2.button(
+                    "❌ GIR Miss" if hst["gir"] is False else "GIR Miss",
+                    key="btn_gir_miss",
+                    type="primary" if hst["gir"] is False else "secondary",
+                    on_click=cb_toggle_gir,
+                    args=(stats_player, False),
+                    width="stretch",
+                )
+
+            p1, p2 = st.columns(2)
+            with p1:
+                pm, pv, pp = st.columns([1, 1.2, 1])
+                pm.button("−", key="btn_putts_minus", on_click=cb_adjust_putts, args=(stats_player, -1), width="stretch")
+                putts_disp = "—" if hst["putts"] is None else str(hst["putts"])
+                pv.markdown(
+                    f"<div class='score-box'><div class='score-num'>{putts_disp}</div>"
+                    f"<div class='score-sub'>PUTTS</div></div>",
+                    unsafe_allow_html=True,
+                )
+                pp.button("+", key="btn_putts_plus", on_click=cb_adjust_putts, args=(stats_player, 1), width="stretch")
+            with p2:
+                xm, xv, xp = st.columns([1, 1.2, 1])
+                xm.button("−", key="btn_pen_minus", on_click=cb_adjust_penalties, args=(stats_player, -1), width="stretch")
+                xv.markdown(
+                    f"<div class='score-box'><div class='score-num'>{hst['penalties']}</div>"
+                    f"<div class='score-sub'>PENALTIES</div></div>",
+                    unsafe_allow_html=True,
+                )
+                xp.button("+", key="btn_pen_plus", on_click=cb_adjust_penalties, args=(stats_player, 1), width="stretch")
+        render_round_stats_card(rnd, stats_player)
+
+    st.divider()
+    default_dist = pro_hole.effective_distance_m
+    default_compass = C.nearest_compass_point(pro_hole.bearing_deg)
+    hole_sig = (rnd.round_id, rnd.course.name, pro_h, default_dist, pro_hole.bearing_deg)
+    if ss.get("_cad_hole_sig") != hole_sig:
+        ss._cad_hole_sig = hole_sig
+        ss.cad_dist = default_dist
+        ss.cad_shot_bearing = default_compass
+    elif "cad_dist" not in ss:
+        ss.cad_dist = default_dist
+    if "cad_shot_bearing" not in ss:
+        ss.cad_shot_bearing = default_compass
+
+    bearing_badge = f" · Bearing {default_compass}" if pro_hole.bearing_deg is not None else ""
+    st.subheader(f"🧠 Pro Caddy · Hole {pro_h} · Par {pro_hole.par} · {default_dist} m · SI {pro_hole.stroke_index}{bearing_badge}")
+
+    use_live_wind = False
+    shot_bearing_deg: float | None = None
+    wind_dir_deg: float | None = None
+    gust_kmh: float | None = None
+    wind_dir_manual = "None"
+
+    if live_wind:
+        gust_txt = f" · Gusts {live_wind['gust_kmh']:.0f} km/h" if live_wind["gust_kmh"] is not None else ""
+        st.markdown(
+            f"<div class='wind-pill'>💨 Live Open-Meteo Wind: "
+            f"{live_wind['wind_kmh']:.0f} km/h from {live_wind['compass']} ({live_wind['wind_dir_deg']:.0f}°)"
+            f"{gust_txt}</div>",
+            unsafe_allow_html=True,
+        )
+        wind_mode = st.radio("Wind plays-like source", ["Live Open-Meteo wind", "Manual wind"], horizontal=True, key="cad_wind_mode")
+        use_live_wind = wind_mode == "Live Open-Meteo wind"
+
+    a1, a2, a3 = st.columns(3)
+    distance = a1.number_input("Distance to pin (m)", min_value=10, max_value=650, step=5, key="cad_dist")
+    if use_live_wind and live_wind:
+        shot_dir_label = a2.selectbox("Shot direction (towards pin)", list(C.COMPASS_BEARINGS), key="cad_shot_bearing")
+        shot_bearing_deg = C.COMPASS_BEARINGS[shot_dir_label]
+        wind_kmh = live_wind["wind_kmh"]
+        wind_dir_deg = live_wind["wind_dir_deg"]
+        gust_kmh = live_wind["gust_kmh"]
+        a3.metric("Live wind", f"{wind_kmh:.0f} km/h", f"from {live_wind['compass']}", delta_color="off")
+    else:
+        default_wind = int(round(live_wind["wind_kmh"])) if live_wind else 10
+        wind_kmh = float(a2.slider("Wind (km/h)", 0, 60, min(60, default_wind), key="cad_wind"))
+        wind_dir_manual = a3.selectbox("Wind relative to shot", C.WIND_DIRECTIONS, key="cad_wdir")
+
+    b1, b2, b3 = st.columns(3)
+    elevation = b1.number_input("Elevation change (m, uphill +)", -40, 40, 0, key="cad_elev")
+    pressure = b2.slider("Mental pressure (1-10)", 1, 10, 5, key="cad_press")
+    miss_idx = C.MISSES.index(cfg.typical_miss) if cfg.typical_miss in C.MISSES else 0
+    miss = b3.selectbox("Typical miss", C.MISSES, index=miss_idx, key="cad_miss")
+
+    c1, c2 = st.columns([1.2, 1.8])
+    lie = c1.selectbox("Lie / Turf", list(RF.LIE_CONDITIONS), key="cad_lie")
+    bag_mode = c2.radio("Bag mode", ["Full Bag", "🏆 3-Club Challenge (3W / 7I / 60°)"], horizontal=True, key="cad_bag_mode")
+    lie_delta_m, lie_tip = RF.LIE_CONDITIONS.get(lie, (0.0, ""))
+
+    with st.expander("📍 GPS Rangefinder & Shot Tracker", expanded=pro_hole.has_green_gps):
+        caddy_gps_res = GPS.gps_locator_widget(show_mapper_buttons=False, hole_label=f"Hole {pro_h}", key="caddy_gps")
+        live_fix = ingest_gps_fix(caddy_gps_res)
+        mapped_targets = MP.hole_green_targets(pro_hole)
+        base_lat = float(cfg.latitude) if cfg.latitude is not None else -33.2911
+        base_lon = float(cfg.longitude) if cfg.longitude is not None else 151.2378
+        default_plat = live_fix.lat if live_fix is not None else base_lat - 0.0012
+        default_plon = live_fix.lon if live_fix is not None else base_lon
+        default_glat = mapped_targets.middle_lat if mapped_targets is not None else base_lat
+        default_glon = mapped_targets.middle_lon if mapped_targets is not None else base_lon
+
+        with st.expander("Manual Lat/Lon Override", expanded=False):
+            g1, g2, g3, g4 = st.columns(4)
+            p_lat = g1.number_input("Player Lat", value=default_plat, format="%.6f", step=0.0001, key="rf_plat")
+            p_lon = g2.number_input("Player Lon", value=default_plon, format="%.6f", step=0.0001, key="rf_plon")
+            g_lat = g3.number_input("Green Mid Lat", value=default_glat, format="%.6f", step=0.0001, key="rf_glat")
+            g_lon = g4.number_input("Green Mid Lon", value=default_glon, format="%.6f", step=0.0001, key="rf_glon")
+
+        player_fix = live_fix or RF.GPSFix(lat=p_lat, lon=p_lon, accuracy_m=5.0)
+        targets_use = mapped_targets or RF.GreenTargets(middle_lat=g_lat, middle_lon=g_lon)
+        rf_reading = RF.compute_rangefinder_reading(
+            player_fix,
+            targets_use,
+            wind_kmh=wind_kmh,
+            wind_dir=wind_dir_manual,
+            wind_dir_deg=wind_dir_deg if use_live_wind else None,
+            elevation_override_m=float(elevation) if elevation != 0 or player_fix.elevation_m is None or targets_use.green_elevation_m is None else None,
+            lie=lie,
+        )
+        r1, r2, r3, r4 = st.columns(4)
+        r1.metric("Front", f"{rf_reading.front_m} m", f"plays {rf_reading.plays_like_front_m} m", delta_color="off")
+        r2.metric("Middle", f"{rf_reading.middle_m} m", f"plays {rf_reading.plays_like_middle_m} m", delta_color="off")
+        r3.metric("Back", f"{rf_reading.back_m} m", f"plays {rf_reading.plays_like_back_m} m", delta_color="off")
+        r4.metric("Bearing", f"{rf_reading.compass} ({rf_reading.bearing_deg:.0f}°)", rf_reading.accuracy_badge, delta_color="off")
+
+        sb1, sb2, sb3 = st.columns(3)
+        if sb1.button("📌 Use GPS Middle Distance", key="rf_use_mid", width="stretch"):
+            ss.cad_dist = max(10, min(650, rf_reading.middle_m))
+            ss.cad_shot_bearing = rf_reading.compass
+            if rf_reading.elevation_delta_m:
+                ss.cad_elev = int(round(max(-40.0, min(40.0, rf_reading.elevation_delta_m))))
+            st.rerun()
+        if sb2.button("⛳ Mark Ball (Start Shot)", key="rf_mark_start", width="stretch"):
+            ss.rf_shot_start = player_fix
+        if sb3.button("📏 Measure Shot", key="rf_measure_shot", width="stretch") and ss.get("rf_shot_start"):
+            shot_m = RF.measure_shot_m(ss.rf_shot_start, player_fix)
+            st.success(f"Measured shot distance: **{shot_m} m**")
+
+    if bag_mode.startswith("🏆"):
+        tc1, tc2, tc3 = st.columns(3)
+        w3_c = tc1.number_input("3 Wood carry (m)", 120, 260, 190, 5, key="tc_3w")
+        i7_c = tc2.number_input("7 Iron carry (m)", 80, 190, 135, 5, key="tc_7i")
+        w60_c = tc3.number_input("60° Wedge carry (m)", 30, 110, 65, 5, key="tc_60")
+        three_bag = [["3 Wood", int(w3_c)], ["7 Iron", int(i7_c)], ["60° Wedge", int(w60_c)]]
+        if use_live_wind and live_wind and wind_dir_deg is not None and shot_bearing_deg is not None:
+            pl_total = C.wind_plays_like(distance, wind_kmh, wind_dir_deg, shot_bearing_deg, elevation, gust_kmh).plays_like_m + lie_delta_m
+        else:
+            pl_total = C.plays_like(distance, wind_kmh, wind_dir_manual, elevation) + lie_delta_m
+        tc_shot = RF.recommend_three_club_shot(pl_total, three_clubs=three_bag, lie=lie, wind_kmh=wind_kmh, pressure=pressure)
+        m1, m2 = st.columns(2)
+        with m1:
+            st.metric("3-Club Play", tc_shot.club, f"{tc_shot.shot_type} · plays like {tc_shot.plays_like_m} m", delta_color="off")
+            st.info(f"**Feel:** {tc_shot.swing_feel}  \n{tc_shot.strategy}" + (f"  \n🧭 {tc_shot.lie_tip}" if tc_shot.lie_tip else ""))
+            st.caption(tc_shot.next_shot)
+        with m2:
+            st.warning(C.mental_state(pressure))
+    else:
+        adv = C.get_caddy_advice(
+            cfg.clubs,
+            pro_hole.par,
+            distance,
+            wind_kmh=wind_kmh,
+            wind_dir=wind_dir_manual,
+            pressure=pressure,
+            miss=miss,
+            elevation_m=elevation + lie_delta_m,
+            wind_dir_deg=wind_dir_deg,
+            shot_bearing_deg=shot_bearing_deg,
+            gust_kmh=gust_kmh,
+        )
+        m1, m2 = st.columns(2)
+        with m1:
+            st.metric("Recommended club", adv.club, f"plays like {adv.plays_like_m} m (carry {adv.carry_m} m)", delta_color="off")
+            if adv.wind_adjustment:
+                wa = adv.wind_adjustment
+                sign = "+" if wa.wind_effect_m >= 0 else ""
+                gust_part = f" · in gusts: **{round(wa.gust_plays_like_m)} m**" if wa.gust_plays_like_m is not None else ""
+                st.markdown(f"💨 **{wa.relative_label}** ({sign}{round(wa.wind_effect_m)} m wind effect{gust_part})")
+            st.info(adv.strategy + (f"  \n{adv.aim_tip}" if adv.aim_tip else "") + (f"  \n🧭 {lie_tip}" if lie_tip else ""))
+            st.caption(adv.next_shot)
+        with m2:
+            st.warning(C.mental_state(pressure))
