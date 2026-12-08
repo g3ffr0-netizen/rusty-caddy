@@ -79,11 +79,18 @@ class TestThreeClubChallengeAndMangroveCourse(unittest.TestCase):
         self.assertEqual(go.club, "3 Wood")
 
     def test_mangrove_mountain_course_json_validates(self):
-        path = Path(__file__).resolve().parents[1] / "courses" / "mangrove_mountain.json"
-        course = CR.load_course_file(path)
-        self.assertEqual(course.par, 68)
+        courses_dir = Path(__file__).resolve().parents[1] / "courses"
+        course = CR.load_course_file(courses_dir / "mangrove_mountain.json")
+        self.assertEqual(course.par, 70)
+        self.assertEqual(course.total_distance_m, 4972)
         self.assertEqual(len(course.holes), 18)
         self.assertIn("Mangrove Mountain", course.name)
+
+        ladies = CR.load_course_file(courses_dir / "mangrove_mountain_ladies.json")
+        self.assertEqual(ladies.par, 71)
+        self.assertEqual(ladies.total_distance_m, 4743)
+        self.assertEqual(len(ladies.holes), 18)
+        self.assertIn("Mangrove Mountain", ladies.name)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,36 @@
+{
+  "name": "Mangrove Mountain Memorial Club — Ladies (Par 71)",
+  "tee": "Red / Yellow (Scratch 72 · Slope 117)",
+  "pro_shop": {
+    "name": "Mangrove Mountain Memorial Club Pro Shop",
+    "phone": "02 4373 1126",
+    "notes": "Ladies: Front 9 Red (2,389m) / Back 9 Yellow (2,354m), Par 71 (4,743m), Scratch 72 / Slope 117. Flag positions: Front=RED, Middle=WHITE, Back=YELLOW."
+  },
+  "location": {
+    "name": "Mangrove Mountain, NSW",
+    "latitude": -33.2911,
+    "longitude": 151.2378,
+    "bom_state": "nsw",
+    "bom_district": "Hunter"
+  },
+  "holes": [
+    {"number": 1, "par": 4, "stroke_index": 6, "distance_m": 340},
+    {"number": 2, "par": 5, "stroke_index": 9, "distance_m": 370},
+    {"number": 3, "par": 4, "stroke_index": 14, "distance_m": 286},
+    {"number": 4, "par": 5, "stroke_index": 8, "distance_m": 427},
+    {"number": 5, "par": 3, "stroke_index": 16, "distance_m": 121},
+    {"number": 6, "par": 3, "stroke_index": 11, "distance_m": 120},
+    {"number": 7, "par": 5, "stroke_index": 3, "distance_m": 330},
+    {"number": 8, "par": 3, "stroke_index": 5, "distance_m": 157},
+    {"number": 9, "par": 4, "stroke_index": 18, "distance_m": 238},
+    {"number": 10, "par": 4, "stroke_index": 7, "distance_m": 325},
+    {"number": 11, "par": 4, "stroke_index": 1, "distance_m": 340},
+    {"number": 12, "par": 4, "stroke_index": 10, "distance_m": 259},
+    {"number": 13, "par": 5, "stroke_index": 13, "distance_m": 372},
+    {"number": 14, "par": 3, "stroke_index": 17, "distance_m": 111},
+    {"number": 15, "par": 3, "stroke_index": 12, "distance_m": 137},
+    {"number": 16, "par": 5, "stroke_index": 2, "distance_m": 427},
+    {"number": 17, "par": 3, "stroke_index": 4, "distance_m": 157},
+    {"number": 18, "par": 4, "stroke_index": 15, "distance_m": 226}
+  ]
+}
