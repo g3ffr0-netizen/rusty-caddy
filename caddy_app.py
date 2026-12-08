@@ -13,6 +13,8 @@ from caddy import clubs as C
 from caddy import courses as CR
 from caddy import fines as F
 from caddy import formats as G
+from caddy import mapper as MP
+import gps_ui as GPS
 from caddy import rangefinder as RF
 from caddy import settlement as S
 from caddy import social as SOC
@@ -244,6 +246,49 @@ def save_round() -> None:
 
 def save_settings() -> None:
     store.save_settings(ss.settings)
+
+
+def ingest_gps_fix(comp_res) -> RF.GPSFix | None:
+    """Capture a fresh phone GPS fix from a CCv2 component result into session_state."""
+    fix_raw = getattr(comp_res, "fix", None) if comp_res is not None else None
+    if isinstance(fix_raw, dict) and fix_raw.get("ts") and fix_raw["ts"] != ss.get("_last_gps_ts"):
+        ss._last_gps_ts = fix_raw["ts"]
+        lat_v = float(fix_raw["lat"])
+        lon_v = float(fix_raw["lon"])
+        acc_v = float(fix_raw.get("accuracy_m") or 10.0)
+        elev_v = fix_raw.get("altitude_m")
+        if elev_v is None:
+            elev_v = MP.fetch_elevation_m(lat_v, lon_v)
+        ss.live_gps_fix = RF.GPSFix(
+            lat=lat_v,
+            lon=lon_v,
+            accuracy_m=acc_v,
+            elevation_m=float(elev_v) if elev_v is not None else None,
+        )
+    return ss.get("live_gps_fix")
+
+
+def apply_mapped_pin(payload: dict | None, hole_num: int, mirror: bool, ts_key: str) -> str | None:
+    """Record a Walk-and-Tap or Satellite-Click pin once per unique trigger timestamp."""
+    if not isinstance(payload, dict) or not payload.get("ts"):
+        return None
+    if payload["ts"] == ss.get(ts_key):
+        return None
+    ss[ts_key] = payload["ts"]
+    pin_type = str(payload.get("pin_type") or "middle")
+    lat_v = float(payload["lat"])
+    lon_v = float(payload["lon"])
+    elev_v = MP.fetch_elevation_m(lat_v, lon_v)
+    if elev_v is None and payload.get("altitude_m") is not None:
+        elev_v = float(payload["altitude_m"])
+
+    MP.record_pin(cfg.course, hole_num, pin_type, lat_v, lon_v, elev_m=elev_v, mirror_9_to_18=mirror)
+    MP.record_pin(rnd.course, hole_num, pin_type, lat_v, lon_v, elev_m=elev_v, mirror_9_to_18=mirror)
+    save_settings()
+    save_round()
+    twin_note = f" (& twin H{hole_num + 9 if hole_num <= 9 else hole_num - 9})" if mirror else ""
+    elev_note = f" @ {elev_v:.0f}m elev" if elev_v is not None else ""
+    return f"Saved H{hole_num} {pin_type.upper()}{twin_note}: {lat_v:.5f}, {lon_v:.5f}{elev_note}"
 
 
 rnd = ss.round
@@ -650,6 +695,28 @@ with tab_card:
     )
     n3.button("Next ▶", on_click=cb_hole, args=(1,), disabled=h >= N_HOLES, key="btn_next", width="stretch")
 
+    if cut_level <= 2 and hole.has_green_gps:
+        with st.expander("📍 Live GPS Rangefinder", expanded=cut_level <= 1):
+            card_gps_res = GPS.gps_locator_widget(
+                show_mapper_buttons=False,
+                hole_label=f"Hole {h}",
+                key=f"card_gps_{h}",
+            )
+            cur_fix = ingest_gps_fix(card_gps_res)
+            targets = MP.hole_green_targets(hole)
+            if cur_fix is not None and targets is not None:
+                rd = RF.compute_rangefinder_reading(
+                    cur_fix,
+                    targets,
+                    wind_kmh=live_wind["wind_kmh"] if live_wind else 0.0,
+                    wind_dir_deg=live_wind["wind_dir_deg"] if live_wind else None,
+                )
+                rc1, rc2, rc3, rc4 = st.columns(4)
+                rc1.metric("Front", f"{rd.front_m} m", f"plays {rd.plays_like_front_m} m", delta_color="off")
+                rc2.metric("Middle", f"{rd.middle_m} m", f"plays {rd.plays_like_middle_m} m", delta_color="off")
+                rc3.metric("Back", f"{rd.back_m} m", f"plays {rd.plays_like_back_m} m", delta_color="off")
+                rc4.metric("GPS", rd.compass, rd.accuracy_badge, delta_color="off")
+
     if "wolf" in rnd.games:
         order = list(rnd.games["wolf"].get("order") or rnd.player_names)
         if len(order) == 4:
@@ -928,27 +995,46 @@ if tab_caddy is not None:
 
     lie_delta_m, lie_tip = RF.LIE_CONDITIONS.get(lie, (0.0, ""))
 
-    # Optional GPS Rangefinder (Front / Middle / Back + Shot Distance Tracker)
-    with st.expander("📍 GPS Rangefinder (Front / Middle / Back & Shot Tracker)", expanded=False):
-        st.caption(
-            "Enter your current GPS & green-center pin (or paste from Google Maps / phone GPS) for Front / Middle / Back "
-            "yardages, compass bearing, and Mark-Ball shot measurement."
+    # Live Phone GPS + Course Green Rangefinder (Front / Middle / Back + Shot Distance Tracker)
+    with st.expander("📍 GPS Rangefinder (Live Phone GPS & Shot Tracker)", expanded=hole.has_green_gps):
+        caddy_gps_res = GPS.gps_locator_widget(
+            show_mapper_buttons=False,
+            hole_label=f"Hole {rnd.current_hole}",
+            key="caddy_gps",
         )
-        base_lat = float(cfg.latitude) if cfg.latitude is not None else -33.2935
-        base_lon = float(cfg.longitude) if cfg.longitude is not None else 151.2015
-        g1, g2, g3, g4 = st.columns(4)
-        p_lat = g1.number_input("Player Lat", value=base_lat - 0.0012, format="%.6f", step=0.0001, key="rf_plat")
-        p_lon = g2.number_input("Player Lon", value=base_lon, format="%.6f", step=0.0001, key="rf_plon")
-        g_lat = g3.number_input("Green Mid Lat", value=base_lat, format="%.6f", step=0.0001, key="rf_glat")
-        g_lon = g4.number_input("Green Mid Lon", value=base_lon, format="%.6f", step=0.0001, key="rf_glon")
+        live_fix = ingest_gps_fix(caddy_gps_res)
+        mapped_targets = MP.hole_green_targets(hole)
+
+        if mapped_targets is None:
+            st.info(
+                f"Hole {rnd.current_hole} green isn't GPS-mapped yet. "
+                "Open **⚙️ Setup → Course GPS Mapper** to click it on satellite or Walk-and-Tap on course."
+            )
+
+        base_lat = float(cfg.latitude) if cfg.latitude is not None else -33.2911
+        base_lon = float(cfg.longitude) if cfg.longitude is not None else 151.2378
+        default_plat = live_fix.lat if live_fix is not None else base_lat - 0.0012
+        default_plon = live_fix.lon if live_fix is not None else base_lon
+        default_glat = mapped_targets.middle_lat if mapped_targets is not None else base_lat
+        default_glon = mapped_targets.middle_lon if mapped_targets is not None else base_lon
+
+        with st.expander("Manual Lat/Lon Override (optional desk testing)", expanded=False):
+            g1, g2, g3, g4 = st.columns(4)
+            p_lat = g1.number_input("Player Lat", value=default_plat, format="%.6f", step=0.0001, key="rf_plat")
+            p_lon = g2.number_input("Player Lon", value=default_plon, format="%.6f", step=0.0001, key="rf_plon")
+            g_lat = g3.number_input("Green Mid Lat", value=default_glat, format="%.6f", step=0.0001, key="rf_glat")
+            g_lon = g4.number_input("Green Mid Lon", value=default_glon, format="%.6f", step=0.0001, key="rf_glon")
+
+        player_fix = live_fix or RF.GPSFix(lat=p_lat, lon=p_lon, accuracy_m=5.0)
+        targets_use = mapped_targets or RF.GreenTargets(middle_lat=g_lat, middle_lon=g_lon)
 
         rf_reading = RF.compute_rangefinder_reading(
-            RF.GPSFix(lat=p_lat, lon=p_lon, accuracy_m=5.0),
-            RF.GreenTargets(middle_lat=g_lat, middle_lon=g_lon),
+            player_fix,
+            targets_use,
             wind_kmh=wind_kmh,
             wind_dir=wind_dir_manual,
             wind_dir_deg=wind_dir_deg if use_live_wind else None,
-            elevation_override_m=float(elevation),
+            elevation_override_m=float(elevation) if elevation != 0 or player_fix.elevation_m is None or targets_use.green_elevation_m is None else None,
             lie=lie,
         )
         r1, r2, r3, r4 = st.columns(4)
@@ -958,14 +1044,17 @@ if tab_caddy is not None:
         r4.metric("Bearing", f"{rf_reading.compass} ({rf_reading.bearing_deg:.0f}°)", rf_reading.accuracy_badge, delta_color="off")
 
         sb1, sb2, sb3 = st.columns(3)
-        if sb1.button("📌 Use GPS Middle Distance", key="rf_use_mid"):
+        if sb1.button("📌 Use GPS Middle Distance", key="rf_use_mid", width="stretch"):
             ss.cad_dist = max(10, min(650, rf_reading.middle_m))
             ss.cad_shot_bearing = rf_reading.compass
+            if rf_reading.elevation_delta_m:
+                ss.cad_elev = int(round(max(-40.0, min(40.0, rf_reading.elevation_delta_m))))
             st.rerun()
-        if sb2.button("⛳ Mark Ball (Start Shot)", key="rf_mark_start"):
-            ss.rf_shot_start = RF.GPSFix(lat=p_lat, lon=p_lon, accuracy_m=5.0)
-        if sb3.button("📏 Measure Shot", key="rf_measure_shot") and ss.get("rf_shot_start"):
-            shot_m = RF.measure_shot_m(ss.rf_shot_start, RF.GPSFix(lat=p_lat, lon=p_lon, accuracy_m=5.0))
+        if sb2.button("⛳ Mark Ball (Start Shot)", key="rf_mark_start", width="stretch"):
+            ss.rf_shot_start = player_fix
+            st.toast(f"Marked ball at {player_fix.lat:.5f}, {player_fix.lon:.5f}")
+        if sb3.button("📏 Measure Shot", key="rf_measure_shot", width="stretch") and ss.get("rf_shot_start"):
+            shot_m = RF.measure_shot_m(ss.rf_shot_start, player_fix)
             st.success(f"Measured shot distance: **{shot_m} m**")
 
     if bag_mode.startswith("🏆"):
@@ -1318,6 +1407,92 @@ if tab_setup is not None:
             width="stretch",
         )
 
+    # Course GPS Mapper: Walk-and-Tap (On Course) + Satellite Click-Map (At Desk)
+    with st.container(border=True):
+        st.markdown("**🗺️ Course GPS Mapper (Walk-and-Tap + Satellite Click)**")
+        mc1, mc2 = st.columns([1.4, 1.6])
+        mirror_9 = mc1.checkbox("9-Hole Course (auto-mirror H1–9 ↔ H10–18)", value=True, key="map_mirror_9")
+        mapped_n, total_n = MP.mapping_progress(cfg.course, nine_hole=mirror_9)
+        mc2.progress(mapped_n / max(1, total_n), text=f"{mapped_n}/{total_n} greens mapped")
+
+        hole_opts = list(range(1, 10)) if mirror_9 else list(range(1, N_HOLES + 1))
+        map_h = st.selectbox(
+            "Hole to map",
+            hole_opts,
+            format_func=lambda n: (
+                f"Hole {n} (Par {cfg.course.hole(n).par}, {cfg.course.hole(n).effective_distance_m}m) "
+                + ("✅ Mapped" if cfg.course.hole(n).has_green_gps else "⬜ Unmapped")
+            ),
+            key="map_hole_sel",
+        )
+        mhole = cfg.course.hole(map_h)
+
+        mtab_walk, mtab_sat = st.tabs(["🚶 Walk-and-Tap (On Course)", "🛰️ Satellite Click-Map (At Desk)"])
+        with mtab_walk:
+            st.caption(
+                "Stand on the Tee, Front, Middle, or Back edge of the green and tap the matching button. "
+                "Elevation & compass bearing are saved automatically."
+            )
+            walk_res = GPS.gps_locator_widget(
+                show_mapper_buttons=True,
+                hole_label=f"Hole {map_h}",
+                key="mapper_walk_gps",
+            )
+            ingest_gps_fix(walk_res)
+            msg = apply_mapped_pin(getattr(walk_res, "pin", None), map_h, mirror_9, "_last_walk_pin_ts")
+            if msg:
+                st.success(msg)
+
+        with mtab_sat:
+            active_pin = st.pills(
+                "1. Pick pin to place, then 2. Click directly on the satellite image:",
+                list(MP.PIN_TYPES),
+                default="middle",
+                format_func=lambda p: {"tee": "🔵 Tee", "front": "🟠 Front", "middle": "🟢 Middle", "back": "🔴 Back"}[p],
+                selection_mode="single",
+                key="sat_active_pin",
+            ) or "middle"
+            sat_lat = float(mhole.green_lat or mhole.tee_lat or cfg.latitude or -33.2911)
+            sat_lon = float(mhole.green_lon or mhole.tee_lon or cfg.longitude or 151.2378)
+            sat_res = GPS.satellite_mapper_widget(
+                center_lat=sat_lat,
+                center_lon=sat_lon,
+                zoom=17,
+                active_pin=active_pin,
+                markers=MP.hole_markers(mhole, ss.get("live_gps_fix")),
+                key="mapper_sat_widget",
+            )
+            msg_sat = apply_mapped_pin(getattr(sat_res, "clicked", None), map_h, mirror_9, "_last_sat_pin_ts")
+            if msg_sat:
+                st.success(msg_sat)
+                st.rerun()
+
+        status_bits = [
+            f"Tee: {'✅' if mhole.tee_lat is not None else '—'}",
+            f"Front: {'✅' if mhole.front_lat is not None else '—'}",
+            f"Middle: {'✅' if mhole.green_lat is not None else '—'}",
+            f"Back: {'✅' if mhole.back_lat is not None else '—'}",
+        ]
+        if mhole.bearing_deg is not None:
+            status_bits.append(f"Bearing: {mhole.bearing_deg:.0f}°")
+        st.caption(" · ".join(status_bits))
+
+        ac1, ac2 = st.columns(2)
+        if ac1.button(f"🗑️ Clear H{map_h} Pins", key="btn_clear_map_hole", width="stretch"):
+            MP.clear_hole_pins(cfg.course, map_h, mirror_9_to_18=mirror_9)
+            MP.clear_hole_pins(rnd.course, map_h, mirror_9_to_18=mirror_9)
+            save_settings()
+            save_round()
+            st.rerun()
+        ac2.download_button(
+            "⬇️ Download Mapped Course JSON",
+            data=CR.export_course_json(cfg.course),
+            file_name="mangrove_mountain_mapped.json",
+            mime="application/json",
+            key="btn_dl_mapped_json",
+            width="stretch",
+        )
+
     with st.form("setup_form"):
         st.markdown("**🎯 Pre-Shot Routine / Swing Cue**")
         swing_cue_val = st.text_input(
@@ -1392,24 +1567,38 @@ if tab_setup is not None:
         def rows(df):
             return df.to_dict("records") if hasattr(df, "to_dict") else list(df)
 
-        existing_bearings = {hh.number: hh.bearing_deg for hh in cfg.course.holes}
+        existing_holes = {hh.number: hh for hh in cfg.course.holes}
         new_players = [
             Player(str(r["name"]).strip(), float(r.get("handicap") or 0))
             for r in rows(players_df)
             if str(r.get("name") or "").strip()
         ]
-        new_course = Course(
-            name=course_name.strip() or "My Club",
-            holes=[
+        built_holes = []
+        for r in rows(holes_df):
+            num = int(r["hole"])
+            prev_h = existing_holes.get(num)
+            built_holes.append(
                 Hole(
-                    int(r["hole"]),
+                    num,
                     int(r["par"]),
                     int(r["stroke_index"]),
                     int(round(float(r.get("distance_m") or 0))),
-                    existing_bearings.get(int(r["hole"])),
+                    prev_h.bearing_deg if prev_h else None,
+                    tee_lat=prev_h.tee_lat if prev_h else None,
+                    tee_lon=prev_h.tee_lon if prev_h else None,
+                    tee_elev_m=prev_h.tee_elev_m if prev_h else None,
+                    front_lat=prev_h.front_lat if prev_h else None,
+                    front_lon=prev_h.front_lon if prev_h else None,
+                    green_lat=prev_h.green_lat if prev_h else None,
+                    green_lon=prev_h.green_lon if prev_h else None,
+                    green_elev_m=prev_h.green_elev_m if prev_h else None,
+                    back_lat=prev_h.back_lat if prev_h else None,
+                    back_lon=prev_h.back_lon if prev_h else None,
                 )
-                for r in rows(holes_df)
-            ],
+            )
+        new_course = Course(
+            name=course_name.strip() or "My Club",
+            holes=built_holes,
             tee=course_tee.strip(),
             pro_shop_name=cfg.course.pro_shop_name,
             pro_shop_phone=phone.strip(),

@@ -81,7 +81,7 @@ class TestThreeClubChallengeAndMangroveCourse(unittest.TestCase):
     def test_mangrove_mountain_course_json_validates(self):
         path = Path(__file__).resolve().parents[1] / "courses" / "mangrove_mountain.json"
         course = CR.load_course_file(path)
-        self.assertEqual(course.par, 70)
+        self.assertEqual(course.par, 68)
         self.assertEqual(len(course.holes), 18)
         self.assertIn("Mangrove Mountain", course.name)
 

@@ -47,6 +47,20 @@ class Hole:
     stroke_index: int
     distance_m: int = 0
     bearing_deg: float | None = None
+    tee_lat: float | None = None
+    tee_lon: float | None = None
+    tee_elev_m: float | None = None
+    front_lat: float | None = None
+    front_lon: float | None = None
+    green_lat: float | None = None
+    green_lon: float | None = None
+    green_elev_m: float | None = None
+    back_lat: float | None = None
+    back_lon: float | None = None
+
+    @property
+    def has_green_gps(self) -> bool:
+        return self.green_lat is not None and self.green_lon is not None
 
     @property
     def effective_distance_m(self) -> int:
@@ -68,6 +82,14 @@ class Hole:
         }
         if self.bearing_deg is not None:
             d["bearing_deg"] = float(self.bearing_deg)
+        for fld in ("tee_lat", "tee_lon", "front_lat", "front_lon", "green_lat", "green_lon", "back_lat", "back_lon"):
+            val = getattr(self, fld)
+            if val is not None:
+                d[fld] = round(float(val), 6)
+        for fld in ("tee_elev_m", "green_elev_m"):
+            val = getattr(self, fld)
+            if val is not None:
+                d[fld] = round(float(val), 1)
         return d
 
     @classmethod
@@ -83,6 +105,16 @@ class Hole:
             stroke_index=int(d["stroke_index"]),
             distance_m=max(0, dist) if dist is not None else 0,
             bearing_deg=(bearing % 360.0) if bearing is not None else None,
+            tee_lat=_opt_float(d.get("tee_lat")),
+            tee_lon=_opt_float(d.get("tee_lon")),
+            tee_elev_m=_opt_float(d.get("tee_elev_m")),
+            front_lat=_opt_float(d.get("front_lat")),
+            front_lon=_opt_float(d.get("front_lon")),
+            green_lat=_opt_float(d.get("green_lat")),
+            green_lon=_opt_float(d.get("green_lon")),
+            green_elev_m=_opt_float(d.get("green_elev_m")),
+            back_lat=_opt_float(d.get("back_lat")),
+            back_lon=_opt_float(d.get("back_lon")),
         )
 
 
@@ -130,6 +162,14 @@ class Course:
                 problems.append(f"Hole {h.number}: distance must be 0-900 m.")
             if h.bearing_deg is not None and not (0.0 <= h.bearing_deg <= 360.0):
                 problems.append(f"Hole {h.number}: bearing must be 0-360 degrees.")
+            for fld in ("tee_lat", "front_lat", "green_lat", "back_lat"):
+                v = getattr(h, fld)
+                if v is not None and not (-90.0 <= v <= 90.0):
+                    problems.append(f"Hole {h.number}: {fld} must be between -90 and 90.")
+            for fld in ("tee_lon", "front_lon", "green_lon", "back_lon"):
+                v = getattr(h, fld)
+                if v is not None and not (-180.0 <= v <= 180.0):
+                    problems.append(f"Hole {h.number}: {fld} must be between -180 and 180.")
         return problems
 
     def to_dict(self) -> dict[str, Any]:
