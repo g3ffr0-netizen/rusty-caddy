@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 import gps_ui as GPS
+import swing_biometrics_ui as SB
 from caddy import clubs as C
 from caddy import courses as CR
 from caddy import fines as F
@@ -574,8 +575,10 @@ stop_play_now, rem_sec_now = W.lightning_status(rnd.lightning_last, time.time())
 if stop_play_now:
     st.error(f"⚡ **STOP PLAY: SEEK SHELTER.** All clear in **{W.format_countdown(rem_sec_now)}** (manage in 🧠 Pro & Weather).")
 
-# 3 Clean Top-Level Modes
-mode_player, mode_org, mode_pro = st.tabs(["🍺 Player", "🏆 Organiser", "🧠 Pro & Weather"])
+# 4 Clean Top-Level Modes
+mode_player, mode_org, mode_pro, mode_bio = st.tabs(
+    ["🍺 Player", "🏆 Organiser", "🧠 Pro & Weather", "🕶️ Swing Lab"]
+)
 
 
 # ==============================================================================
@@ -1535,3 +1538,11 @@ with mode_pro:
             st.caption(adv.next_shot)
         with m2:
             st.warning(C.mental_state(pressure))
+
+
+# ==============================================================================
+# MODE 4: SWING BIOMETRICS & "THE MAN IN BLACK" VISUAL MOTION LAB
+# ==============================================================================
+with mode_bio:
+    SB.render_swing_biometrics_lab()
+
