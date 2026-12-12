@@ -43,6 +43,7 @@ def _man_in_black_html(swing_side: str, dominant_eye: str, dominant_hand: str) -
   button:hover {{ border-color: #34D399; color: #FFFFFF; }}
   button.active {{ background: #059669; border-color: #34D399; color: #FFFFFF; }}
   button.lvl-active {{ background: #0EA5E9; border-color: #7DD3FC; color: #0B1410; }}
+  button.fulcrum-on {{ background: #92400E; border-color: #F59E0B; color: #FEF3C7; }}
   .stage {{
     display: grid;
     grid-template-columns: 1.55fr 1fr;
@@ -110,9 +111,11 @@ def _man_in_black_html(swing_side: str, dominant_eye: str, dominant_hand: str) -
 <div class="studio">
   <div class="lvl-bar">
     <span style="font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;">Progression:</span>
-    <button id="lvl-1" class="lvl-active" onclick="setMaxLevel(1)">Level 1 · Foundations</button>
-    <button id="lvl-2" onclick="setMaxLevel(2)">Level 2 · X-Force &amp; Whip</button>
+    <button id="lvl-0" onclick="setMaxLevel(0)">Level 0 · First-Timer</button>
+    <button id="lvl-1" onclick="setMaxLevel(1)">Level 1 · Foundations</button>
+    <button id="lvl-2" class="lvl-active" onclick="setMaxLevel(2)">Level 2 · X-Force &amp; Whip</button>
     <button id="lvl-3" onclick="setMaxLevel(3)">Level 3 · Tour Post-Up</button>
+    <button id="fulcrumBtn" class="fulcrum-on" style="margin-left:auto;" onclick="toggleFulcrums()">🔥 Fulcrum Points: ON</button>
   </div>
 
   <div id="lessonTabs" class="tab-bar"></div>
@@ -139,10 +142,21 @@ def _man_in_black_html(swing_side: str, dominant_eye: str, dominant_hand: str) -
           <!-- Front leg (lead) -->
           <polyline id="leadLeg" points="172,155 170,200 166,246" fill="none" stroke="#050806" stroke-width="13" stroke-linecap="round" stroke-linejoin="round" />
           <polyline id="leadLegTrim" points="172,155 170,200 166,246" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Fulcrum 0: Little Rock (Posted Lead Leg anchor + brace highlight) -->
+          <g id="fulcrumLittleRock">
+            <polyline id="rockBrace" points="166,246 170,200 174,156" fill="none" stroke="#34D399" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity="0.35" />
+            <circle id="rockOuter" cx="170" cy="200" r="14" fill="rgba(52,211,153,0.16)" stroke="#34D399" stroke-width="2" />
+            <circle id="rockInner" cx="170" cy="200" r="5" fill="#34D399" />
+          </g>
           <!-- Torso (Man in Black) -->
           <polygon id="torsoPoly" points="168,94 216,94 212,158 172,158" fill="#050806" stroke="#475569" stroke-width="1.6" />
           <!-- Fulcrum shoulder glow -->
           <circle id="hubGlow" cx="172" cy="96" r="8" fill="none" stroke="#38BDF8" stroke-width="2.5" opacity="0" />
+          <!-- Fulcrum #1: Lead Shoulder Hub -->
+          <g id="fulcrumHub">
+            <circle id="hubOuter" cx="172" cy="96" r="13" fill="rgba(56,189,248,0.18)" stroke="#38BDF8" stroke-width="2" />
+            <circle id="hubInner" cx="172" cy="96" r="4.5" fill="#38BDF8" />
+          </g>
           <!-- Head + Hat brim -->
           <circle id="headCircle" cx="192" cy="68" r="15" fill="#050806" stroke="#64748B" stroke-width="1.6" />
           <line id="chinIndicator" x1="184" y1="73" x2="196" y2="73" stroke="#38BDF8" stroke-width="2.5" opacity="0.9" />
@@ -151,10 +165,31 @@ def _man_in_black_html(swing_side: str, dominant_eye: str, dominant_hand: str) -
           <!-- Lead Arm (dominant fulcrum lever) -->
           <polyline id="leadArm" points="172,98 180,126 190,145" fill="none" stroke="#050806" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
           <polyline id="leadArmTrim" points="172,98 180,126 190,145" fill="none" stroke="#38BDF8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          <!-- Fulcrum #2: Crowbar Wrist Whip + Golden Lever Trace -->
+          <g id="fulcrumCrowbar">
+            <polyline id="crowbarLever" points="172,96 190,145 198,242" fill="none" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.22" />
+            <circle id="crowbarOuter" cx="190" cy="145" r="13" fill="rgba(245,158,11,0.18)" stroke="#F59E0B" stroke-width="2" />
+            <circle id="crowbarInner" cx="190" cy="145" r="4.5" fill="#F59E0B" />
+          </g>
           <!-- Hands & Club -->
           <circle id="handsDot" cx="190" cy="145" r="6" fill="#0F172A" stroke="#F59E0B" stroke-width="2" />
           <line id="clubShaft" x1="190" y1="145" x2="198" y2="242" stroke="#E2E8F0" stroke-width="3" stroke-linecap="round" />
           <ellipse id="clubHead" cx="198" cy="242" rx="7" ry="4" fill="#34D399" />
+        </g>
+        <!-- Unmirrored Crisp Fulcrum Tags (so Left swingers never see backwards text) -->
+        <g id="fulcrumTags" font-family="system-ui, -apple-system, sans-serif" font-weight="800" font-size="8.5">
+          <g id="tagRock">
+            <rect x="82" y="191" width="70" height="16" rx="4" fill="rgba(6,11,8,0.88)" stroke="#34D399" stroke-width="1" />
+            <text x="117" y="202" fill="#6EE7B7" text-anchor="middle">LITTLE ROCK</text>
+          </g>
+          <g id="tagHub">
+            <rect x="92" y="84" width="54" height="16" rx="4" fill="rgba(6,11,8,0.88)" stroke="#38BDF8" stroke-width="1" />
+            <text x="119" y="95" fill="#7DD3FC" text-anchor="middle">HUB #1</text>
+          </g>
+          <g id="tagCrowbar">
+            <rect x="208" y="137" width="76" height="16" rx="4" fill="rgba(6,11,8,0.88)" stroke="#F59E0B" stroke-width="1" />
+            <text x="246" y="148" fill="#FDE68A" text-anchor="middle">CROWBAR #2</text>
+          </g>
         </g>
       </svg>
     </div>
@@ -181,11 +216,17 @@ def _man_in_black_html(swing_side: str, dominant_eye: str, dominant_hand: str) -
       </div>
 
       <div class="panel">
-        <div class="panel-title">Your Wiring Match ({swing_side} Swing)</div>
+        <div class="panel-title">Your Wiring &amp; Fulcrum Match ({swing_side} Swing)</div>
         <div style="font-size:12px;color:#CBD5E1;line-height:1.45;">
           <div><strong>Hand:</strong> {dominant_hand} · <strong>Eye:</strong> {dominant_eye}</div>
-          <div id="phaseBadge" style="margin-top:6px;font-weight:800;color:#F59E0B;">Phase: P1 Address</div>
-          <div id="legState" style="margin-top:3px;font-size:11.5px;color:#34D399;">Lead Leg: Soft Athletic Flex</div>
+          <div id="phaseBadge" style="margin-top:5px;font-weight:800;color:#F59E0B;">Phase: P1 Address</div>
+          <div id="legState" style="margin-top:2px;font-size:11.5px;color:#34D399;">Lead Leg: Soft Athletic Flex</div>
+          <div id="fulcrumReadout" style="margin-top:5px;padding:5px 7px;border-radius:7px;background:#0D1712;border:1px solid #253D32;font-size:11.5px;font-weight:700;color:#FDE68A;">
+            Coil -> Drop Crowbar #2 -> Post Little Rock &amp; Whip!
+          </div>
+          <div style="margin-top:5px;font-size:10.5px;color:#94A3B8;">
+            <span style="color:#6EE7B7;">● Little Rock (Leg)</span> · <span style="color:#7DD3FC;">● Hub #1 (Shoulder)</span> · <span style="color:#FDE68A;">● Crowbar #2 (Hands)</span>
+          </div>
         </div>
       </div>
     </div>
@@ -207,7 +248,8 @@ const SWING_SIDE = {side_js};
 const DOM_EYE = {eye_js};
 const DOM_HAND = {hand_js};
 
-let maxLevel = 1;
+let maxLevel = 2;
+let showFulcrums = true;
 let activeId = LESSONS[0].id;
 let playing = true;
 let speed = 0.5;
@@ -303,6 +345,69 @@ function renderRig(t) {{
   const grf = document.getElementById("grfArrow");
   grf.setAttribute("opacity", (activeId === "lead_leg_brake" && s.straight) ? "0.95" : "0");
 
+  // Fulcrum Points (Little Rock + Hub #1 + Crowbar #2)
+  const fVis = showFulcrums ? "1" : "0";
+  document.getElementById("fulcrumLittleRock").setAttribute("opacity", fVis);
+  document.getElementById("fulcrumHub").setAttribute("opacity", fVis);
+  document.getElementById("fulcrumCrowbar").setAttribute("opacity", fVis);
+  document.getElementById("fulcrumTags").setAttribute("opacity", fVis);
+
+  const rockPts = `${{s.lFoot[0]}},${{s.lFoot[1]}} ${{s.lKnee[0]}},${{s.lKnee[1]}} ${{s.hipL[0]}},${{s.hipL[1]}}`;
+  document.getElementById("rockBrace").setAttribute("points", rockPts);
+  document.getElementById("rockBrace").setAttribute("stroke", s.straight ? "#FDE047" : "#34D399");
+  document.getElementById("rockBrace").setAttribute("opacity", s.straight ? "0.85" : "0.28");
+  document.getElementById("rockOuter").setAttribute("cx", s.lKnee[0]);
+  document.getElementById("rockOuter").setAttribute("cy", s.lKnee[1]);
+  document.getElementById("rockOuter").setAttribute("r", s.straight ? "17" : "12");
+  document.getElementById("rockInner").setAttribute("cx", s.lKnee[0]);
+  document.getElementById("rockInner").setAttribute("cy", s.lKnee[1]);
+
+  document.getElementById("hubOuter").setAttribute("cx", s.shL[0]);
+  document.getElementById("hubOuter").setAttribute("cy", s.shL[1]);
+  document.getElementById("hubInner").setAttribute("cx", s.shL[0]);
+  document.getElementById("hubInner").setAttribute("cy", s.shL[1]);
+
+  const whipActive = (t >= 0.48 && t <= 0.80);
+  const leverPts = `${{s.shL[0]}},${{s.shL[1]}} ${{s.hands[0]}},${{s.hands[1]}} ${{s.clubEnd[0]}},${{s.clubEnd[1]}}`;
+  document.getElementById("crowbarLever").setAttribute("points", leverPts);
+  document.getElementById("crowbarLever").setAttribute("opacity", whipActive ? "0.85" : "0.20");
+  document.getElementById("crowbarOuter").setAttribute("cx", s.hands[0]);
+  document.getElementById("crowbarOuter").setAttribute("cy", s.hands[1]);
+  document.getElementById("crowbarOuter").setAttribute("r", whipActive ? "16" : "12");
+  document.getElementById("crowbarInner").setAttribute("cx", s.hands[0]);
+  document.getElementById("crowbarInner").setAttribute("cy", s.hands[1]);
+
+  // Position unmirrored text labels cleanly next to each fulcrum
+  const tx = (x) => (SWING_SIDE === "Left" ? 380 - x : x);
+  const placeTag = (gId, rectX, rectY, w, textOffset) => {{
+    const g = document.getElementById(gId);
+    const rect = g.querySelector("rect");
+    const txt = g.querySelector("text");
+    rect.setAttribute("x", rectX);
+    rect.setAttribute("y", rectY);
+    txt.setAttribute("x", rectX + textOffset);
+    txt.setAttribute("y", rectY + 11);
+  }};
+  const rkX = tx(s.lKnee[0]);
+  const hbX = tx(s.shL[0]);
+  const cbX = tx(s.hands[0]);
+  placeTag("tagRock", SWING_SIDE === "Left" ? rkX + 16 : rkX - 84, s.lKnee[1] - 9, 70, 35);
+  placeTag("tagHub", SWING_SIDE === "Left" ? hbX + 14 : hbX - 70, s.shL[1] - 12, 54, 27);
+  placeTag("tagCrowbar", SWING_SIDE === "Left" ? cbX - 92 : cbX + 16, s.hands[1] - 8, 76, 38);
+
+  const fReadout = document.getElementById("fulcrumReadout");
+  if (t <= 0.06 || t >= 0.94) {{
+    fReadout.textContent = "Address: Crowbar & Little Rock balanced — Turn, Drop, Post!";
+  }} else if (t <= 0.45) {{
+    fReadout.textContent = "Backswing Coil: Hub #1 coils smoothly back on the 45° rail.";
+  }} else if (t < 0.62) {{
+    fReadout.textContent = "Vertical Drop: Drop straight down — Crowbar #2 stays loaded!";
+  }} else if (t <= 0.82) {{
+    fReadout.textContent = "BOOM! Post Little Rock (Lead Leg) -> Crowbar #2 whips square!";
+  }} else {{
+    fReadout.textContent = "Balanced Finish: Energy transferred clean to target.";
+  }}
+
   // X-Pattern Pressure Pads
   document.getElementById("padFrontLead").setAttribute("opacity", s.fl.toFixed(2));
   document.getElementById("padBackLead").setAttribute("opacity", s.bl.toFixed(2));
@@ -349,11 +454,19 @@ function updateLessonText() {{
 
 function setMaxLevel(lvl) {{
   maxLevel = lvl;
-  [1, 2, 3].forEach(i => {{
+  [0, 1, 2, 3].forEach(i => {{
     document.getElementById("lvl-" + i).className = (i === lvl) ? "lvl-active" : "";
   }});
   renderLessonButtons();
   updateLessonText();
+}}
+
+function toggleFulcrums() {{
+  showFulcrums = !showFulcrums;
+  const btn = document.getElementById("fulcrumBtn");
+  btn.textContent = showFulcrums ? "🔥 Fulcrum Points: ON" : "Fulcrum Points: OFF";
+  btn.className = showFulcrums ? "fulcrum-on" : "";
+  renderRig(phase);
 }}
 
 function togglePlay() {{
@@ -713,8 +826,8 @@ def render_swing_biometrics_lab() -> None:
 
     # 2. The Man in Black Animated Motion Studio
     st.markdown("### 2. \"The Man in Black\" — Visual Motion Studio")
-    st.caption("Watch the motion & feel the X-pattern ground force. Unlock Level 1 → Level 3 at your own pace.")
-    st.iframe(_man_in_black_html(swing_side, dom_eye, dom_hand), height=520)
+    st.caption("Watch the motion, glowing Fulcrum Points & X-pattern ground force. Unlock Level 0 → Level 3 at your own pace.")
+    st.iframe(_man_in_black_html(swing_side, dom_eye, dom_hand), height=625)
 
     # 3. Private Phone Video Lab + Telestrator
     st.markdown("### 3. Phone Video Biometrics Lab")
@@ -730,9 +843,14 @@ def render_swing_biometrics_lab() -> None:
 
         lvl_unlock = st.select_slider(
             "Student Progression Level",
-            options=[1, 2, 3],
+            options=[0, 1, 2, 3],
             value=2,
-            format_func=lambda v: {1: "Level 1 · Foundations", 2: "Level 2 · X-Force & Whip", 3: "Level 3 · Tour Post-Up"}[v],
+            format_func=lambda v: {
+                0: "Level 0 · First-Timer",
+                1: "Level 1 · Foundations",
+                2: "Level 2 · X-Force & Whip",
+                3: "Level 3 · Tour Post-Up",
+            }[v],
             key="bio_lvl_slider",
         )
         avail = B.get_lessons_by_level(int(lvl_unlock))

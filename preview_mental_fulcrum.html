@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rusty's Mental Caddy — Local Preview (Fulcrums + Tour Mental Coach)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body {
+    background: #060D09;
+    color: #F1F5F9;
+    padding: 18px;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .banner {
+    background: linear-gradient(135deg, #064E3B 0%, #0F5132 100%);
+    border: 1.5px solid #34D399;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .banner h1 { font-size: 20px; font-weight: 900; color: #FFFFFF; }
+  .banner p { font-size: 13px; color: #A7F3D0; margin-top: 3px; }
+  .tag {
+    background: #92400E;
+    border: 1px solid #F59E0B;
+    color: #FEF3C7;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 6px 12px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .sec {
+    background: #0B1410;
+    border: 1px solid #243B31;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .sec-title {
+    font-size: 15px;
+    font-weight: 900;
+    color: #34D399;
+    margin-bottom: 6px;
+  }
+  iframe {
+    width: 100%;
+    border: none;
+    border-radius: 10px;
+    background: #0B1410;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <div>
+      <h1>⛳ Rusty's Mental Caddy — Interactive Preview</h1>
+      <p>1. "The Man in Black" with Glowing Fulcrum Points + Level 0 · 2. Tour Mental Coach (Think Box / Play Box &amp; 10-Second Flush)</p>
+    </div>
+    <div class="tag">LOCAL PREVIEW ONLY — Brad's live link is untouched</div>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">🕶️ 1. "The Man in Black" — Glowing Fulcrum Points (Little Rock + Hub #1 + Crowbar #2) &amp; Level 0</div>
+    <iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0B1410; color: #F1F5F9; padding: 10px; }
+  .studio {
+    background: linear-gradient(160deg, #0E1914 0%, #111F19 100%);
+    border: 1px solid #243B31;
+    border-radius: 14px;
+    padding: 12px;
+  }
+  .lvl-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; align-items: center; }
+  .tab-bar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  button {
+    cursor: pointer;
+    background: #172720;
+    color: #CBD5E1;
+    border: 1px solid #2D473C;
+    border-radius: 8px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: all 0.14s ease;
+  }
+  button:hover { border-color: #34D399; color: #FFFFFF; }
+  button.active { background: #059669; border-color: #34D399; color: #FFFFFF; }
+  button.lvl-active { background: #0EA5E9; border-color: #7DD3FC; color: #0B1410; }
+  button.fulcrum-on { background: #92400E; border-color: #F59E0B; color: #FEF3C7; }
+  .stage {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  @media (max-width: 720px) { .stage { grid-template-columns: 1fr; } }
+  .canvas-card {
+    background: radial-gradient(circle at 50% 30%, #1C2E26 0%, #09110D 85%);
+    border: 1px solid #253D32;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .feel-pill {
+    text-align: center;
+    font-size: 18px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    color: #34D399;
+    margin-bottom: 4px;
+  }
+  .phase-sub {
+    text-align: center;
+    font-size: 12px;
+    color: #94A3B8;
+    min-height: 18px;
+  }
+  .side-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .panel {
+    background: #13201A;
+    border: 1px solid #253D32;
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .panel-title {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #94A3B8;
+    margin-bottom: 6px;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    background: #13201A;
+    border: 1px solid #253D32;
+    border-radius: 10px;
+    padding: 8px 10px;
+  }
+  input[type=&quot;range&quot;] { flex: 1; accent-color: #34D399; min-width: 120px; cursor: pointer; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;studio&quot;&gt;
+  &lt;div class=&quot;lvl-bar&quot;&gt;
+    &lt;span style=&quot;font-size:11px;font-weight:800;color:#94A3B8;text-transform:uppercase;&quot;&gt;Progression:&lt;/span&gt;
+    &lt;button id=&quot;lvl-0&quot; onclick=&quot;setMaxLevel(0)&quot;&gt;Level 0 · First-Timer&lt;/button&gt;
+    &lt;button id=&quot;lvl-1&quot; onclick=&quot;setMaxLevel(1)&quot;&gt;Level 1 · Foundations&lt;/button&gt;
+    &lt;button id=&quot;lvl-2&quot; class=&quot;lvl-active&quot; onclick=&quot;setMaxLevel(2)&quot;&gt;Level 2 · X-Force &amp;amp; Whip&lt;/button&gt;
+    &lt;button id=&quot;lvl-3&quot; onclick=&quot;setMaxLevel(3)&quot;&gt;Level 3 · Tour Post-Up&lt;/button&gt;
+    &lt;button id=&quot;fulcrumBtn&quot; class=&quot;fulcrum-on&quot; style=&quot;margin-left:auto;&quot; onclick=&quot;toggleFulcrums()&quot;&gt;🔥 Fulcrum Points: ON&lt;/button&gt;
+  &lt;/div&gt;
+
+  &lt;div id=&quot;lessonTabs&quot; class=&quot;tab-bar&quot;&gt;&lt;/div&gt;
+
+  &lt;div class=&quot;stage&quot;&gt;
+    &lt;div class=&quot;canvas-card&quot;&gt;
+      &lt;div id=&quot;feelOverlay&quot; class=&quot;feel-pill&quot;&gt;SET ONCE. ZERO FLIP.&lt;/div&gt;
+      &lt;div id=&quot;motionCaption&quot; class=&quot;phase-sub&quot;&gt;Set grip at address. Turn chest back. Pull straight back through.&lt;/div&gt;
+      &lt;svg id=&quot;mibSvg&quot; viewBox=&quot;0 0 380 280&quot; width=&quot;100%&quot; style=&quot;max-height:290px;&quot;&gt;
+        &lt;!-- Ground line --&gt;
+        &lt;line x1=&quot;25&quot; y1=&quot;248&quot; x2=&quot;355&quot; y2=&quot;248&quot; stroke=&quot;#2D473C&quot; stroke-width=&quot;2&quot; /&gt;
+        &lt;ellipse cx=&quot;190&quot; cy=&quot;250&quot; rx=&quot;85&quot; ry=&quot;6&quot; fill=&quot;rgba(52,211,153,0.08)&quot; /&gt;
+        &lt;!-- Ball &amp; target line --&gt;
+        &lt;circle id=&quot;ballDot&quot; cx=&quot;198&quot; cy=&quot;244&quot; r=&quot;4.5&quot; fill=&quot;#F8FAFC&quot; /&gt;
+        &lt;!-- Swing plane ghost guide --&gt;
+        &lt;line id=&quot;planeLine&quot; x1=&quot;115&quot; y1=&quot;78&quot; x2=&quot;225&quot; y2=&quot;246&quot; stroke=&quot;rgba(56,189,248,0.22)&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;5,4&quot; /&gt;
+        &lt;!-- Man in Black group (mirrors via scaleX if Left swing) --&gt;
+        &lt;g id=&quot;golferRig&quot;&gt;
+          &lt;!-- X-Pattern / Ground Force cue arrows --&gt;
+          &lt;line id=&quot;grfArrow&quot; x1=&quot;168&quot; y1=&quot;246&quot; x2=&quot;168&quot; y2=&quot;195&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;3&quot; stroke-dasharray=&quot;4,3&quot; opacity=&quot;0&quot; /&gt;
+          &lt;!-- Back leg (trail) --&gt;
+          &lt;polyline id=&quot;trailLeg&quot; points=&quot;212,155 216,200 218,246&quot; fill=&quot;none&quot; stroke=&quot;#050806&quot; stroke-width=&quot;13&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;polyline id=&quot;trailLegTrim&quot; points=&quot;212,155 216,200 218,246&quot; fill=&quot;none&quot; stroke=&quot;#334155&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;!-- Front leg (lead) --&gt;
+          &lt;polyline id=&quot;leadLeg&quot; points=&quot;172,155 170,200 166,246&quot; fill=&quot;none&quot; stroke=&quot;#050806&quot; stroke-width=&quot;13&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;polyline id=&quot;leadLegTrim&quot; points=&quot;172,155 170,200 166,246&quot; fill=&quot;none&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;!-- Fulcrum 0: Little Rock (Posted Lead Leg anchor + brace highlight) --&gt;
+          &lt;g id=&quot;fulcrumLittleRock&quot;&gt;
+            &lt;polyline id=&quot;rockBrace&quot; points=&quot;166,246 170,200 174,156&quot; fill=&quot;none&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;7&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; opacity=&quot;0.35&quot; /&gt;
+            &lt;circle id=&quot;rockOuter&quot; cx=&quot;170&quot; cy=&quot;200&quot; r=&quot;14&quot; fill=&quot;rgba(52,211,153,0.16)&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;2&quot; /&gt;
+            &lt;circle id=&quot;rockInner&quot; cx=&quot;170&quot; cy=&quot;200&quot; r=&quot;5&quot; fill=&quot;#34D399&quot; /&gt;
+          &lt;/g&gt;
+          &lt;!-- Torso (Man in Black) --&gt;
+          &lt;polygon id=&quot;torsoPoly&quot; points=&quot;168,94 216,94 212,158 172,158&quot; fill=&quot;#050806&quot; stroke=&quot;#475569&quot; stroke-width=&quot;1.6&quot; /&gt;
+          &lt;!-- Fulcrum shoulder glow --&gt;
+          &lt;circle id=&quot;hubGlow&quot; cx=&quot;172&quot; cy=&quot;96&quot; r=&quot;8&quot; fill=&quot;none&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;2.5&quot; opacity=&quot;0&quot; /&gt;
+          &lt;!-- Fulcrum #1: Lead Shoulder Hub --&gt;
+          &lt;g id=&quot;fulcrumHub&quot;&gt;
+            &lt;circle id=&quot;hubOuter&quot; cx=&quot;172&quot; cy=&quot;96&quot; r=&quot;13&quot; fill=&quot;rgba(56,189,248,0.18)&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;2&quot; /&gt;
+            &lt;circle id=&quot;hubInner&quot; cx=&quot;172&quot; cy=&quot;96&quot; r=&quot;4.5&quot; fill=&quot;#38BDF8&quot; /&gt;
+          &lt;/g&gt;
+          &lt;!-- Head + Hat brim --&gt;
+          &lt;circle id=&quot;headCircle&quot; cx=&quot;192&quot; cy=&quot;68&quot; r=&quot;15&quot; fill=&quot;#050806&quot; stroke=&quot;#64748B&quot; stroke-width=&quot;1.6&quot; /&gt;
+          &lt;line id=&quot;chinIndicator&quot; x1=&quot;184&quot; y1=&quot;73&quot; x2=&quot;196&quot; y2=&quot;73&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;2.5&quot; opacity=&quot;0.9&quot; /&gt;
+          &lt;!-- Trail Arm --&gt;
+          &lt;polyline id=&quot;trailArm&quot; points=&quot;212,98 206,128 190,145&quot; fill=&quot;none&quot; stroke=&quot;#111827&quot; stroke-width=&quot;9&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;!-- Lead Arm (dominant fulcrum lever) --&gt;
+          &lt;polyline id=&quot;leadArm&quot; points=&quot;172,98 180,126 190,145&quot; fill=&quot;none&quot; stroke=&quot;#050806&quot; stroke-width=&quot;10&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;polyline id=&quot;leadArmTrim&quot; points=&quot;172,98 180,126 190,145&quot; fill=&quot;none&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;2&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; /&gt;
+          &lt;!-- Fulcrum #2: Crowbar Wrist Whip + Golden Lever Trace --&gt;
+          &lt;g id=&quot;fulcrumCrowbar&quot;&gt;
+            &lt;polyline id=&quot;crowbarLever&quot; points=&quot;172,96 190,145 198,242&quot; fill=&quot;none&quot; stroke=&quot;#F59E0B&quot; stroke-width=&quot;5.5&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot; opacity=&quot;0.22&quot; /&gt;
+            &lt;circle id=&quot;crowbarOuter&quot; cx=&quot;190&quot; cy=&quot;145&quot; r=&quot;13&quot; fill=&quot;rgba(245,158,11,0.18)&quot; stroke=&quot;#F59E0B&quot; stroke-width=&quot;2&quot; /&gt;
+            &lt;circle id=&quot;crowbarInner&quot; cx=&quot;190&quot; cy=&quot;145&quot; r=&quot;4.5&quot; fill=&quot;#F59E0B&quot; /&gt;
+          &lt;/g&gt;
+          &lt;!-- Hands &amp; Club --&gt;
+          &lt;circle id=&quot;handsDot&quot; cx=&quot;190&quot; cy=&quot;145&quot; r=&quot;6&quot; fill=&quot;#0F172A&quot; stroke=&quot;#F59E0B&quot; stroke-width=&quot;2&quot; /&gt;
+          &lt;line id=&quot;clubShaft&quot; x1=&quot;190&quot; y1=&quot;145&quot; x2=&quot;198&quot; y2=&quot;242&quot; stroke=&quot;#E2E8F0&quot; stroke-width=&quot;3&quot; stroke-linecap=&quot;round&quot; /&gt;
+          &lt;ellipse id=&quot;clubHead&quot; cx=&quot;198&quot; cy=&quot;242&quot; rx=&quot;7&quot; ry=&quot;4&quot; fill=&quot;#34D399&quot; /&gt;
+        &lt;/g&gt;
+        &lt;!-- Unmirrored Crisp Fulcrum Tags (so Left swingers never see backwards text) --&gt;
+        &lt;g id=&quot;fulcrumTags&quot; font-family=&quot;system-ui, -apple-system, sans-serif&quot; font-weight=&quot;800&quot; font-size=&quot;8.5&quot;&gt;
+          &lt;g id=&quot;tagRock&quot;&gt;
+            &lt;rect x=&quot;82&quot; y=&quot;191&quot; width=&quot;70&quot; height=&quot;16&quot; rx=&quot;4&quot; fill=&quot;rgba(6,11,8,0.88)&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;1&quot; /&gt;
+            &lt;text x=&quot;117&quot; y=&quot;202&quot; fill=&quot;#6EE7B7&quot; text-anchor=&quot;middle&quot;&gt;LITTLE ROCK&lt;/text&gt;
+          &lt;/g&gt;
+          &lt;g id=&quot;tagHub&quot;&gt;
+            &lt;rect x=&quot;92&quot; y=&quot;84&quot; width=&quot;54&quot; height=&quot;16&quot; rx=&quot;4&quot; fill=&quot;rgba(6,11,8,0.88)&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;1&quot; /&gt;
+            &lt;text x=&quot;119&quot; y=&quot;95&quot; fill=&quot;#7DD3FC&quot; text-anchor=&quot;middle&quot;&gt;HUB #1&lt;/text&gt;
+          &lt;/g&gt;
+          &lt;g id=&quot;tagCrowbar&quot;&gt;
+            &lt;rect x=&quot;208&quot; y=&quot;137&quot; width=&quot;76&quot; height=&quot;16&quot; rx=&quot;4&quot; fill=&quot;rgba(6,11,8,0.88)&quot; stroke=&quot;#F59E0B&quot; stroke-width=&quot;1&quot; /&gt;
+            &lt;text x=&quot;246&quot; y=&quot;148&quot; fill=&quot;#FDE68A&quot; text-anchor=&quot;middle&quot;&gt;CROWBAR #2&lt;/text&gt;
+          &lt;/g&gt;
+        &lt;/g&gt;
+      &lt;/svg&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;side-col&quot;&gt;
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;div class=&quot;panel-title&quot;&gt;Live Overhead &quot;X-Pattern&quot; Foot Pressure&lt;/div&gt;
+        &lt;svg viewBox=&quot;0 0 240 138&quot; width=&quot;100%&quot;&gt;
+          &lt;!-- Left Shoe (Lead for Right-hander) --&gt;
+          &lt;rect x=&quot;26&quot; y=&quot;18&quot; width=&quot;52&quot; height=&quot;102&quot; rx=&quot;22&quot; fill=&quot;#0B1410&quot; stroke=&quot;#475569&quot; stroke-width=&quot;2&quot; /&gt;
+          &lt;text x=&quot;52&quot; y=&quot;12&quot; font-size=&quot;10&quot; font-weight=&quot;700&quot; fill=&quot;#94A3B8&quot; text-anchor=&quot;middle&quot; id=&quot;lblLeadFoot&quot;&gt;LEAD FOOT&lt;/text&gt;
+          &lt;circle id=&quot;padFrontLead&quot; cx=&quot;52&quot; cy=&quot;44&quot; r=&quot;15&quot; fill=&quot;#38BDF8&quot; opacity=&quot;0.45&quot; /&gt;
+          &lt;circle id=&quot;padBackLead&quot;  cx=&quot;52&quot; cy=&quot;96&quot; r=&quot;15&quot; fill=&quot;#34D399&quot; opacity=&quot;0.2&quot; /&gt;
+          &lt;!-- Right Shoe (Trail for Right-hander) --&gt;
+          &lt;rect x=&quot;162&quot; y=&quot;18&quot; width=&quot;52&quot; height=&quot;102&quot; rx=&quot;22&quot; fill=&quot;#0B1410&quot; stroke=&quot;#475569&quot; stroke-width=&quot;2&quot; /&gt;
+          &lt;text x=&quot;188&quot; y=&quot;12&quot; font-size=&quot;10&quot; font-weight=&quot;700&quot; fill=&quot;#94A3B8&quot; text-anchor=&quot;middle&quot; id=&quot;lblTrailFoot&quot;&gt;TRAIL FOOT&lt;/text&gt;
+          &lt;circle id=&quot;padFrontTrail&quot; cx=&quot;188&quot; cy=&quot;44&quot; r=&quot;15&quot; fill=&quot;#F59E0B&quot; opacity=&quot;0.2&quot; /&gt;
+          &lt;circle id=&quot;padBackTrail&quot;  cx=&quot;188&quot; cy=&quot;96&quot; r=&quot;15&quot; fill=&quot;#34D399&quot; opacity=&quot;0.45&quot; /&gt;
+          &lt;!-- Diagonal X torque guides --&gt;
+          &lt;line id=&quot;xBackLine&quot; x1=&quot;52&quot; y1=&quot;44&quot; x2=&quot;188&quot; y2=&quot;96&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;2.5&quot; stroke-dasharray=&quot;4,3&quot; opacity=&quot;0.3&quot; /&gt;
+          &lt;line id=&quot;xDownLine&quot; x1=&quot;188&quot; y1=&quot;44&quot; x2=&quot;52&quot; y2=&quot;96&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;3&quot; opacity=&quot;0.3&quot; /&gt;
+        &lt;/svg&gt;
+        &lt;div id=&quot;xStatus&quot; style=&quot;text-align:center;font-size:12px;font-weight:700;color:#E2E8F0;margin-top:2px;&quot;&gt;Address: 50 / 50 Thin-Ice Balance&lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;div class=&quot;panel&quot;&gt;
+        &lt;div class=&quot;panel-title&quot;&gt;Your Wiring &amp;amp; Fulcrum Match (Right Swing)&lt;/div&gt;
+        &lt;div style=&quot;font-size:12px;color:#CBD5E1;line-height:1.45;&quot;&gt;
+          &lt;div&gt;&lt;strong&gt;Hand:&lt;/strong&gt; Left · &lt;strong&gt;Eye:&lt;/strong&gt; Left&lt;/div&gt;
+          &lt;div id=&quot;phaseBadge&quot; style=&quot;margin-top:5px;font-weight:800;color:#F59E0B;&quot;&gt;Phase: P1 Address&lt;/div&gt;
+          &lt;div id=&quot;legState&quot; style=&quot;margin-top:2px;font-size:11.5px;color:#34D399;&quot;&gt;Lead Leg: Soft Athletic Flex&lt;/div&gt;
+          &lt;div id=&quot;fulcrumReadout&quot; style=&quot;margin-top:5px;padding:5px 7px;border-radius:7px;background:#0D1712;border:1px solid #253D32;font-size:11.5px;font-weight:700;color:#FDE68A;&quot;&gt;
+            Coil -&gt; Drop Crowbar #2 -&gt; Post Little Rock &amp;amp; Whip!
+          &lt;/div&gt;
+          &lt;div style=&quot;margin-top:5px;font-size:10.5px;color:#94A3B8;&quot;&gt;
+            &lt;span style=&quot;color:#6EE7B7;&quot;&gt;● Little Rock (Leg)&lt;/span&gt; · &lt;span style=&quot;color:#7DD3FC;&quot;&gt;● Hub #1 (Shoulder)&lt;/span&gt; · &lt;span style=&quot;color:#FDE68A;&quot;&gt;● Crowbar #2 (Hands)&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;controls&quot;&gt;
+    &lt;button id=&quot;playBtn&quot; onclick=&quot;togglePlay()&quot; class=&quot;active&quot;&gt;Pause&lt;/button&gt;
+    &lt;button id=&quot;spd-025&quot; onclick=&quot;setSpeed(0.25)&quot;&gt;0.25x&lt;/button&gt;
+    &lt;button id=&quot;spd-05&quot; onclick=&quot;setSpeed(0.5)&quot; class=&quot;active&quot;&gt;0.5x&lt;/button&gt;
+    &lt;button id=&quot;spd-10&quot; onclick=&quot;setSpeed(1.0)&quot;&gt;1.0x&lt;/button&gt;
+    &lt;span style=&quot;font-size:11px;color:#94A3B8;margin-left:4px;&quot;&gt;Phase:&lt;/span&gt;
+    &lt;input id=&quot;phaseSlider&quot; type=&quot;range&quot; min=&quot;0&quot; max=&quot;100&quot; value=&quot;0&quot; oninput=&quot;scrubPhase(this.value)&quot;&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+const LESSONS = [{&quot;id&quot;: &quot;first_timer_brush&quot;, &quot;level&quot;: 0, &quot;level_label&quot;: &quot;Level 0 \u00b7 First-Timer&quot;, &quot;title&quot;: &quot;0. First-Timer: Brush &amp; Go&quot;, &quot;feel&quot;: &quot;STAND ATHLETIC. BRUSH GRASS.&quot;, &quot;motion&quot;: &quot;Stand like catching a footy. Don&#x27;t scoop \u2014 brush the grass at 60% speed.&quot;, &quot;pro_focus&quot;: &quot;Zero-jargon starter cue for total beginners &amp; Ambrose days.&quot;}, {&quot;id&quot;: &quot;grip_quiet&quot;, &quot;level&quot;: 1, &quot;level_label&quot;: &quot;Level 1 \u00b7 Foundations&quot;, &quot;title&quot;: &quot;1. Quiet Address Lock&quot;, &quot;feel&quot;: &quot;SET ONCE. ZERO FLIP.&quot;, &quot;motion&quot;: &quot;Set grip at address. Turn chest back. Pull straight back through.&quot;, &quot;pro_focus&quot;: &quot;Grip torque balance (strong lead + quiet trail stops face roll).&quot;}, {&quot;id&quot;: &quot;chin_swivel&quot;, &quot;level&quot;: 1, &quot;level_label&quot;: &quot;Level 1 \u00b7 Foundations&quot;, &quot;title&quot;: &quot;2. The Eye &amp; Chin Clear&quot;, &quot;feel&quot;: &quot;CLEAR CHIN. LOCK EYE.&quot;, &quot;motion&quot;: &quot;Tiny chin turn away before takeaway so lead shoulder clears freely.&quot;, &quot;pro_focus&quot;: &quot;Lead-eye tracking through backswing without short-turning.&quot;}, {&quot;id&quot;: &quot;x_pattern&quot;, &quot;level&quot;: 2, &quot;level_label&quot;: &quot;Level 2 \u00b7 X-Force &amp; Whip&quot;, &quot;title&quot;: &quot;3. The X-Pattern Load&quot;, &quot;feel&quot;: &quot;LOAD X. FIRE HEEL.&quot;, &quot;motion&quot;: &quot;Backswing: front-lead + back-trail. Downswing: fire back-lead heel.&quot;, &quot;pro_focus&quot;: &quot;Diagonal ground torque (X-trace) replacing passive upper-body lunges.&quot;}, {&quot;id&quot;: &quot;fulcrum_whip&quot;, &quot;level&quot;: 2, &quot;level_label&quot;: &quot;Level 2 \u00b7 X-Force &amp; Whip&quot;, &quot;title&quot;: &quot;4. Lead-Shoulder Whip&quot;, &quot;feel&quot;: &quot;PULL HUB. LET IT WHIP.&quot;, &quot;motion&quot;: &quot;Pull lead shoulder down and round; centrifugal force squares the club.&quot;, &quot;pro_focus&quot;: &quot;Zero-flip double-pendulum release &amp; long post-impact extension.&quot;}, {&quot;id&quot;: &quot;lead_leg_brake&quot;, &quot;level&quot;: 3, &quot;level_label&quot;: &quot;Level 3 \u00b7 Tour Post-Up&quot;, &quot;title&quot;: &quot;5. Lead-Leg Ground Brake&quot;, &quot;feel&quot;: &quot;PRESS HEEL. POST STRAIGHT.&quot;, &quot;motion&quot;: &quot;Land on lead heel, then snap lead knee straight through the strike.&quot;, &quot;pro_focus&quot;: &quot;Ground Reaction Force (GRF) vertical post converting coil into clubhead speed.&quot;}];
+const SWING_SIDE = &quot;Right&quot;;
+const DOM_EYE = &quot;Left&quot;;
+const DOM_HAND = &quot;Left&quot;;
+
+let maxLevel = 2;
+let showFulcrums = true;
+let activeId = LESSONS[0].id;
+let playing = true;
+let speed = 0.5;
+let phase = 0.0; // 0..1 cycle
+let lastTs = null;
+
+// Keyframes across 0..1:
+// 0.00 P1 Address, 0.25 P3 Backswing, 0.42 P4 Top, 0.56 P5/6 Slot, 0.68 P7 Impact, 0.80 P8 Extension, 0.94 P9 Finish
+const KEYFRAMES = [
+  { t: 0.00, label: &quot;P1 Address&quot;,       shL:[172,96], shR:[212,96], hipL:[174,156], hipR:[210,156], lKnee:[170,200], rKnee:[216,200], lFoot:[166,246], rFoot:[218,246], hands:[190,145], clubEnd:[198,242], chinX:188, fl:0.55, bl:0.35, ft:0.35, bt:0.55, straight:false },
+  { t: 0.24, label: &quot;P3 Half Back&quot;,     shL:[182,95], shR:[216,92], hipL:[182,155], hipR:[214,154], lKnee:[178,200], rKnee:[218,198], lFoot:[166,246], rFoot:[218,246], hands:[230,126], clubEnd:[298,88],  chinX:196, fl:0.85, bl:0.15, ft:0.20, bt:0.90, straight:false },
+  { t: 0.42, label: &quot;P4 Top of Coil&quot;,   shL:[196,96], shR:[218,90], hipL:[188,155], hipR:[216,154], lKnee:[182,200], rKnee:[218,197], lFoot:[166,246], rFoot:[218,246], hands:[222,74],  clubEnd:[156,50],  chinX:200, fl:0.90, bl:0.15, ft:0.15, bt:0.95, straight:false },
+  { t: 0.56, label: &quot;P6 Delivery Slot&quot;, shL:[176,97], shR:[212,96], hipL:[172,155], hipR:[206,156], lKnee:[168,198], rKnee:[208,200], lFoot:[166,246], rFoot:[218,246], hands:[206,130], clubEnd:[278,108], chinX:192, fl:0.20, bl:0.95, ft:0.85, bt:0.15, straight:false },
+  { t: 0.68, label: &quot;P7 Impact&quot;,        shL:[166,94], shR:[208,100],hipL:[164,152], hipR:[202,156], lKnee:[164,196], rKnee:[200,202], lFoot:[166,246], rFoot:[214,244], hands:[178,142], clubEnd:[196,242], chinX:190, fl:0.15, bl:1.00, ft:0.85, bt:0.10, straight:true  },
+  { t: 0.80, label: &quot;P8 Extension&quot;,     shL:[164,92], shR:[204,96], hipL:[164,150], hipR:[198,155], lKnee:[165,195], rKnee:[192,204], lFoot:[166,246], rFoot:[210,238], hands:[150,126], clubEnd:[86,86],   chinX:184, fl:0.15, bl:0.98, ft:0.70, bt:0.10, straight:true  },
+  { t: 0.94, label: &quot;P9 Balanced Finish&quot;,shL:[168,92], shR:[198,95], hipL:[166,151], hipR:[194,154], lKnee:[166,196], rKnee:[188,204], lFoot:[166,246], rFoot:[208,236], hands:[188,68],  clubEnd:[258,86],  chinX:178, fl:0.15, bl:0.95, ft:0.35, bt:0.08, straight:true  },
+  { t: 1.00, label: &quot;P1 Reset&quot;,         shL:[172,96], shR:[212,96], hipL:[174,156], hipR:[210,156], lKnee:[170,200], rKnee:[216,200], lFoot:[166,246], rFoot:[218,246], hands:[190,145], clubEnd:[198,242], chinX:188, fl:0.55, bl:0.35, ft:0.35, bt:0.55, straight:false }
+];
+
+function lerp(a, b, f) { return a + (b - a) * f; }
+function lerpPt(p1, p2, f) { return [lerp(p1[0], p2[0], f), lerp(p1[1], p2[1], f)]; }
+
+function sampleFrame(t) {
+  for (let i = 0; i &lt; KEYFRAMES.length - 1; i++) {
+    const a = KEYFRAMES[i], b = KEYFRAMES[i+1];
+    if (t &gt;= a.t &amp;&amp; t &lt;= b.t) {
+      const f = (t - a.t) / Math.max(b.t - a.t, 1e-6);
+      return {
+        label: f &lt; 0.5 ? a.label : b.label,
+        shL: lerpPt(a.shL, b.shL, f),
+        shR: lerpPt(a.shR, b.shR, f),
+        hipL: lerpPt(a.hipL, b.hipL, f),
+        hipR: lerpPt(a.hipR, b.hipR, f),
+        lKnee: lerpPt(a.lKnee, b.lKnee, f),
+        rKnee: lerpPt(a.rKnee, b.rKnee, f),
+        lFoot: lerpPt(a.lFoot, b.lFoot, f),
+        rFoot: lerpPt(a.rFoot, b.rFoot, f),
+        hands: lerpPt(a.hands, b.hands, f),
+        clubEnd: lerpPt(a.clubEnd, b.clubEnd, f),
+        chinX: lerp(a.chinX, b.chinX, f),
+        fl: lerp(a.fl, b.fl, f),
+        bl: lerp(a.bl, b.bl, f),
+        ft: lerp(a.ft, b.ft, f),
+        bt: lerp(a.bt, b.bt, f),
+        straight: f &lt; 0.5 ? a.straight : b.straight
+      };
+    }
+  }
+  return KEYFRAMES[0];
+}
+
+function renderRig(t) {
+  const s = sampleFrame(t);
+  const rig = document.getElementById(&quot;golferRig&quot;);
+  rig.setAttribute(&quot;transform&quot;, SWING_SIDE === &quot;Left&quot; ? &quot;translate(380,0) scale(-1,1)&quot; : &quot;&quot;);
+
+  document.getElementById(&quot;torsoPoly&quot;).setAttribute(&quot;points&quot;,
+    `${s.shL[0]},${s.shL[1]} ${s.shR[0]},${s.shR[1]} ${s.hipR[0]},${s.hipR[1]} ${s.hipL[0]},${s.hipL[1]}`);
+
+  const leadPts = `${s.hipL[0]},${s.hipL[1]} ${s.lKnee[0]},${s.lKnee[1]} ${s.lFoot[0]},${s.lFoot[1]}`;
+  const trailPts = `${s.hipR[0]},${s.hipR[1]} ${s.rKnee[0]},${s.rKnee[1]} ${s.rFoot[0]},${s.rFoot[1]}`;
+  document.getElementById(&quot;leadLeg&quot;).setAttribute(&quot;points&quot;, leadPts);
+  document.getElementById(&quot;leadLegTrim&quot;).setAttribute(&quot;points&quot;, leadPts);
+  document.getElementById(&quot;trailLeg&quot;).setAttribute(&quot;points&quot;, trailPts);
+  document.getElementById(&quot;trailLegTrim&quot;).setAttribute(&quot;points&quot;, trailPts);
+
+  const lMid = lerpPt(s.shL, s.hands, 0.5);
+  const rMid = lerpPt(s.shR, s.hands, 0.5);
+  const lArmPts = `${s.shL[0]},${s.shL[1]} ${lMid[0]},${lMid[1]} ${s.hands[0]},${s.hands[1]}`;
+  document.getElementById(&quot;leadArm&quot;).setAttribute(&quot;points&quot;, lArmPts);
+  document.getElementById(&quot;leadArmTrim&quot;).setAttribute(&quot;points&quot;, lArmPts);
+  document.getElementById(&quot;trailArm&quot;).setAttribute(&quot;points&quot;,
+    `${s.shR[0]},${s.shR[1]} ${rMid[0]+8},${rMid[1]+4} ${s.hands[0]},${s.hands[1]}`);
+
+  document.getElementById(&quot;handsDot&quot;).setAttribute(&quot;cx&quot;, s.hands[0]);
+  document.getElementById(&quot;handsDot&quot;).setAttribute(&quot;cy&quot;, s.hands[1]);
+  const shaft = document.getElementById(&quot;clubShaft&quot;);
+  shaft.setAttribute(&quot;x1&quot;, s.hands[0]); shaft.setAttribute(&quot;y1&quot;, s.hands[1]);
+  shaft.setAttribute(&quot;x2&quot;, s.clubEnd[0]); shaft.setAttribute(&quot;y2&quot;, s.clubEnd[1]);
+  document.getElementById(&quot;clubHead&quot;).setAttribute(&quot;cx&quot;, s.clubEnd[0]);
+  document.getElementById(&quot;clubHead&quot;).setAttribute(&quot;cy&quot;, s.clubEnd[1]);
+
+  // Chin indicator for eye dominance lesson
+  const chin = document.getElementById(&quot;chinIndicator&quot;);
+  chin.setAttribute(&quot;x1&quot;, s.chinX - 5); chin.setAttribute(&quot;x2&quot;, s.chinX + 5);
+  chin.setAttribute(&quot;opacity&quot;, activeId === &quot;chin_swivel&quot; ? &quot;1&quot; : &quot;0.45&quot;);
+
+  // Motion-specific glow highlights
+  const hub = document.getElementById(&quot;hubGlow&quot;);
+  hub.setAttribute(&quot;cx&quot;, s.shL[0]); hub.setAttribute(&quot;cy&quot;, s.shL[1]);
+  hub.setAttribute(&quot;opacity&quot;, activeId === &quot;fulcrum_whip&quot; ? &quot;0.95&quot; : &quot;0&quot;);
+
+  const grf = document.getElementById(&quot;grfArrow&quot;);
+  grf.setAttribute(&quot;opacity&quot;, (activeId === &quot;lead_leg_brake&quot; &amp;&amp; s.straight) ? &quot;0.95&quot; : &quot;0&quot;);
+
+  // Fulcrum Points (Little Rock + Hub #1 + Crowbar #2)
+  const fVis = showFulcrums ? &quot;1&quot; : &quot;0&quot;;
+  document.getElementById(&quot;fulcrumLittleRock&quot;).setAttribute(&quot;opacity&quot;, fVis);
+  document.getElementById(&quot;fulcrumHub&quot;).setAttribute(&quot;opacity&quot;, fVis);
+  document.getElementById(&quot;fulcrumCrowbar&quot;).setAttribute(&quot;opacity&quot;, fVis);
+  document.getElementById(&quot;fulcrumTags&quot;).setAttribute(&quot;opacity&quot;, fVis);
+
+  const rockPts = `${s.lFoot[0]},${s.lFoot[1]} ${s.lKnee[0]},${s.lKnee[1]} ${s.hipL[0]},${s.hipL[1]}`;
+  document.getElementById(&quot;rockBrace&quot;).setAttribute(&quot;points&quot;, rockPts);
+  document.getElementById(&quot;rockBrace&quot;).setAttribute(&quot;stroke&quot;, s.straight ? &quot;#FDE047&quot; : &quot;#34D399&quot;);
+  document.getElementById(&quot;rockBrace&quot;).setAttribute(&quot;opacity&quot;, s.straight ? &quot;0.85&quot; : &quot;0.28&quot;);
+  document.getElementById(&quot;rockOuter&quot;).setAttribute(&quot;cx&quot;, s.lKnee[0]);
+  document.getElementById(&quot;rockOuter&quot;).setAttribute(&quot;cy&quot;, s.lKnee[1]);
+  document.getElementById(&quot;rockOuter&quot;).setAttribute(&quot;r&quot;, s.straight ? &quot;17&quot; : &quot;12&quot;);
+  document.getElementById(&quot;rockInner&quot;).setAttribute(&quot;cx&quot;, s.lKnee[0]);
+  document.getElementById(&quot;rockInner&quot;).setAttribute(&quot;cy&quot;, s.lKnee[1]);
+
+  document.getElementById(&quot;hubOuter&quot;).setAttribute(&quot;cx&quot;, s.shL[0]);
+  document.getElementById(&quot;hubOuter&quot;).setAttribute(&quot;cy&quot;, s.shL[1]);
+  document.getElementById(&quot;hubInner&quot;).setAttribute(&quot;cx&quot;, s.shL[0]);
+  document.getElementById(&quot;hubInner&quot;).setAttribute(&quot;cy&quot;, s.shL[1]);
+
+  const whipActive = (t &gt;= 0.48 &amp;&amp; t &lt;= 0.80);
+  const leverPts = `${s.shL[0]},${s.shL[1]} ${s.hands[0]},${s.hands[1]} ${s.clubEnd[0]},${s.clubEnd[1]}`;
+  document.getElementById(&quot;crowbarLever&quot;).setAttribute(&quot;points&quot;, leverPts);
+  document.getElementById(&quot;crowbarLever&quot;).setAttribute(&quot;opacity&quot;, whipActive ? &quot;0.85&quot; : &quot;0.20&quot;);
+  document.getElementById(&quot;crowbarOuter&quot;).setAttribute(&quot;cx&quot;, s.hands[0]);
+  document.getElementById(&quot;crowbarOuter&quot;).setAttribute(&quot;cy&quot;, s.hands[1]);
+  document.getElementById(&quot;crowbarOuter&quot;).setAttribute(&quot;r&quot;, whipActive ? &quot;16&quot; : &quot;12&quot;);
+  document.getElementById(&quot;crowbarInner&quot;).setAttribute(&quot;cx&quot;, s.hands[0]);
+  document.getElementById(&quot;crowbarInner&quot;).setAttribute(&quot;cy&quot;, s.hands[1]);
+
+  // Position unmirrored text labels cleanly next to each fulcrum
+  const tx = (x) =&gt; (SWING_SIDE === &quot;Left&quot; ? 380 - x : x);
+  const placeTag = (gId, rectX, rectY, w, textOffset) =&gt; {
+    const g = document.getElementById(gId);
+    const rect = g.querySelector(&quot;rect&quot;);
+    const txt = g.querySelector(&quot;text&quot;);
+    rect.setAttribute(&quot;x&quot;, rectX);
+    rect.setAttribute(&quot;y&quot;, rectY);
+    txt.setAttribute(&quot;x&quot;, rectX + textOffset);
+    txt.setAttribute(&quot;y&quot;, rectY + 11);
+  };
+  const rkX = tx(s.lKnee[0]);
+  const hbX = tx(s.shL[0]);
+  const cbX = tx(s.hands[0]);
+  placeTag(&quot;tagRock&quot;, SWING_SIDE === &quot;Left&quot; ? rkX + 16 : rkX - 84, s.lKnee[1] - 9, 70, 35);
+  placeTag(&quot;tagHub&quot;, SWING_SIDE === &quot;Left&quot; ? hbX + 14 : hbX - 70, s.shL[1] - 12, 54, 27);
+  placeTag(&quot;tagCrowbar&quot;, SWING_SIDE === &quot;Left&quot; ? cbX - 92 : cbX + 16, s.hands[1] - 8, 76, 38);
+
+  const fReadout = document.getElementById(&quot;fulcrumReadout&quot;);
+  if (t &lt;= 0.06 || t &gt;= 0.94) {
+    fReadout.textContent = &quot;Address: Crowbar &amp; Little Rock balanced — Turn, Drop, Post!&quot;;
+  } else if (t &lt;= 0.45) {
+    fReadout.textContent = &quot;Backswing Coil: Hub #1 coils smoothly back on the 45° rail.&quot;;
+  } else if (t &lt; 0.62) {
+    fReadout.textContent = &quot;Vertical Drop: Drop straight down — Crowbar #2 stays loaded!&quot;;
+  } else if (t &lt;= 0.82) {
+    fReadout.textContent = &quot;BOOM! Post Little Rock (Lead Leg) -&gt; Crowbar #2 whips square!&quot;;
+  } else {
+    fReadout.textContent = &quot;Balanced Finish: Energy transferred clean to target.&quot;;
+  }
+
+  // X-Pattern Pressure Pads
+  document.getElementById(&quot;padFrontLead&quot;).setAttribute(&quot;opacity&quot;, s.fl.toFixed(2));
+  document.getElementById(&quot;padBackLead&quot;).setAttribute(&quot;opacity&quot;, s.bl.toFixed(2));
+  document.getElementById(&quot;padFrontTrail&quot;).setAttribute(&quot;opacity&quot;, s.ft.toFixed(2));
+  document.getElementById(&quot;padBackTrail&quot;).setAttribute(&quot;opacity&quot;, s.bt.toFixed(2));
+  document.getElementById(&quot;xBackLine&quot;).setAttribute(&quot;opacity&quot;, t &lt;= 0.45 &amp;&amp; t &gt; 0.05 ? &quot;0.95&quot; : &quot;0.18&quot;);
+  document.getElementById(&quot;xDownLine&quot;).setAttribute(&quot;opacity&quot;, (t &gt; 0.45 &amp;&amp; t &lt; 0.90) ? &quot;0.95&quot; : &quot;0.18&quot;);
+
+  const xStat = document.getElementById(&quot;xStatus&quot;);
+  if (t &lt;= 0.06 || t &gt;= 0.95) xStat.textContent = &quot;Address: 50 / 50 Thin-Ice Balance&quot;;
+  else if (t &lt;= 0.45) xStat.textContent = &quot;Backswing: Front-Lead + Back-Trail Load (X)&quot;;
+  else xStat.textContent = &quot;Downswing: Fire Back-Lead Heel + Post Up!&quot;;
+
+  document.getElementById(&quot;phaseBadge&quot;).textContent = &quot;Phase: &quot; + s.label;
+  const legEl = document.getElementById(&quot;legState&quot;);
+  if (s.straight) {
+    legEl.textContent = &quot;Lead Leg: POSTED STRAIGHT (GRF Brake Active)&quot;;
+    legEl.style.color = &quot;#34D399&quot;;
+  } else {
+    legEl.textContent = &quot;Lead Leg: Coiled / Athletic Flex&quot;;
+    legEl.style.color = &quot;#38BDF8&quot;;
+  }
+}
+
+function renderLessonButtons() {
+  const bar = document.getElementById(&quot;lessonTabs&quot;);
+  bar.innerHTML = &quot;&quot;;
+  const unlocked = LESSONS.filter(l =&gt; l.level &lt;= maxLevel);
+  if (!unlocked.some(l =&gt; l.id === activeId)) activeId = unlocked[0].id;
+  unlocked.forEach(l =&gt; {
+    const b = document.createElement(&quot;button&quot;);
+    b.textContent = l.title;
+    if (l.id === activeId) b.className = &quot;active&quot;;
+    b.onclick = () =&gt; { activeId = l.id; updateLessonText(); renderLessonButtons(); };
+    bar.appendChild(b);
+  });
+}
+
+function updateLessonText() {
+  const cur = LESSONS.find(l =&gt; l.id === activeId) || LESSONS[0];
+  document.getElementById(&quot;feelOverlay&quot;).textContent = cur.feel;
+  document.getElementById(&quot;motionCaption&quot;).textContent = cur.motion;
+}
+
+function setMaxLevel(lvl) {
+  maxLevel = lvl;
+  [0, 1, 2, 3].forEach(i =&gt; {
+    document.getElementById(&quot;lvl-&quot; + i).className = (i === lvl) ? &quot;lvl-active&quot; : &quot;&quot;;
+  });
+  renderLessonButtons();
+  updateLessonText();
+}
+
+function toggleFulcrums() {
+  showFulcrums = !showFulcrums;
+  const btn = document.getElementById(&quot;fulcrumBtn&quot;);
+  btn.textContent = showFulcrums ? &quot;🔥 Fulcrum Points: ON&quot; : &quot;Fulcrum Points: OFF&quot;;
+  btn.className = showFulcrums ? &quot;fulcrum-on&quot; : &quot;&quot;;
+  renderRig(phase);
+}
+
+function togglePlay() {
+  playing = !playing;
+  const btn = document.getElementById(&quot;playBtn&quot;);
+  btn.textContent = playing ? &quot;Pause&quot; : &quot;Play&quot;;
+  btn.className = playing ? &quot;active&quot; : &quot;&quot;;
+}
+
+function setSpeed(sp) {
+  speed = sp;
+  document.getElementById(&quot;spd-025&quot;).className = (sp === 0.25) ? &quot;active&quot; : &quot;&quot;;
+  document.getElementById(&quot;spd-05&quot;).className  = (sp === 0.5)  ? &quot;active&quot; : &quot;&quot;;
+  document.getElementById(&quot;spd-10&quot;).className  = (sp === 1.0)  ? &quot;active&quot; : &quot;&quot;;
+}
+
+function scrubPhase(val) {
+  playing = false;
+  document.getElementById(&quot;playBtn&quot;).textContent = &quot;Play&quot;;
+  document.getElementById(&quot;playBtn&quot;).className = &quot;&quot;;
+  phase = parseInt(val, 10) / 100.0;
+  renderRig(phase);
+}
+
+function tick(ts) {
+  if (lastTs !== null &amp;&amp; playing) {
+    const dt = (ts - lastTs) / 1000.0;
+    phase = (phase + dt * 0.34 * speed) % 1.0;
+    document.getElementById(&quot;phaseSlider&quot;).value = Math.round(phase * 100);
+    renderRig(phase);
+  }
+  lastTs = ts;
+  requestAnimationFrame(tick);
+}
+
+renderLessonButtons();
+updateLessonText();
+renderRig(0);
+requestAnimationFrame(tick);
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" height="625"></iframe>
+  </div>
+
+  <div class="sec">
+    <div class="sec-title">🧠 2. Tour Mental Coach — Think Box &rarr; Play Box &amp; 10-Second Bad Shot Flush</div>
+    <iframe srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;style&gt;
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: #0B1410; color: #F1F5F9; padding: 8px; }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: linear-gradient(160deg, #0E1914 0%, #12211A 100%);
+    border: 1px solid #253D32;
+    border-radius: 14px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .kicker {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #34D399;
+  }
+  .title {
+    font-size: 16px;
+    font-weight: 900;
+    color: #FFFFFF;
+  }
+  .two-box {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  @media (max-width: 520px) { .two-box { grid-template-columns: 1fr; } }
+  .sub-box {
+    background: #0A120E;
+    border: 1px solid #243B31;
+    border-radius: 10px;
+    padding: 8px 9px;
+  }
+  .sub-hdr {
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #7DD3FC;
+    margin-bottom: 6px;
+  }
+  .sub-hdr.play { color: #FDE68A; }
+  .chk-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    margin-bottom: 6px;
+    font-size: 12px;
+    line-height: 1.32;
+    color: #CBD5E1;
+    cursor: pointer;
+    user-select: none;
+  }
+  .chk-row input {
+    margin-top: 2px;
+    accent-color: #10B981;
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+  .chk-row.done { color: #6EE7B7; font-weight: 700; }
+  .cue-strip {
+    background: #064E3B;
+    border: 1px solid #34D399;
+    border-radius: 8px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .cue-val { font-size: 13px; font-weight: 900; color: #FFFFFF; }
+  .status-pill {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #13201A;
+    border: 1px solid #2D473C;
+    color: #94A3B8;
+  }
+  .status-pill.locked {
+    background: #059669;
+    border-color: #6EE7B7;
+    color: #FFFFFF;
+  }
+  .flush-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 6px;
+  }
+  .prompt-box {
+    background: #0A120E;
+    border: 1px solid #2D473C;
+    border-left: 3px solid #F59E0B;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #FDE68A;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  button {
+    cursor: pointer;
+    background: #172720;
+    color: #E2E8F0;
+    border: 1px solid #2D473C;
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 800;
+    transition: all 0.14s ease;
+  }
+  button.primary {
+    background: #059669;
+    border-color: #34D399;
+    color: #FFFFFF;
+    width: 100%;
+    padding: 10px 14px;
+    font-size: 13.5px;
+  }
+  button:hover { border-color: #34D399; color: #FFFFFF; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;grid&quot;&gt;
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div&gt;
+      &lt;div class=&quot;kicker&quot;&gt;Tour Mental Routine&lt;/div&gt;
+      &lt;div class=&quot;title&quot;&gt;Think Box &amp;rarr; Play Box&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;two-box&quot;&gt;
+      &lt;div class=&quot;sub-box&quot;&gt;
+        &lt;div class=&quot;sub-hdr&quot;&gt;1. Think Box (Behind Ball)&lt;/div&gt;
+        &lt;div id=&quot;thinkList&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;sub-box&quot;&gt;
+        &lt;div class=&quot;sub-hdr play&quot;&gt;2. Play Box (Zero Doubt)&lt;/div&gt;
+        &lt;div id=&quot;playList&quot;&gt;&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;cue-strip&quot;&gt;
+      &lt;span style=&quot;font-size:11px;font-weight:800;color:#A7F3D0;&quot;&gt;ACTIVE FEEL:&lt;/span&gt;
+      &lt;span class=&quot;cue-val&quot;&gt;Rotate &amp;amp; Realign · Left Eye Ahead · Turn, Drop, Post&lt;/span&gt;
+      &lt;button onclick=&quot;resetRoutine()&quot; style=&quot;padding:4px 8px;font-size:11px;&quot;&gt;Reset&lt;/button&gt;
+    &lt;/div&gt;
+
+    &lt;div id=&quot;routineStatus&quot; class=&quot;status-pill&quot;&gt;Tick off steps 1–6 so you never skip under pressure.&lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;div class=&quot;card&quot;&gt;
+    &lt;div&gt;
+      &lt;div class=&quot;kicker&quot;&gt;Reset After Any Blow-Up&lt;/div&gt;
+      &lt;div class=&quot;title&quot;&gt;10-Second Bad Shot Flush&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;div class=&quot;flush-stage&quot;&gt;
+      &lt;svg viewBox=&quot;0 0 150 150&quot; width=&quot;140&quot; height=&quot;140&quot;&gt;
+        &lt;circle cx=&quot;75&quot; cy=&quot;75&quot; r=&quot;56&quot; fill=&quot;#09110D&quot; stroke=&quot;#253D32&quot; stroke-width=&quot;6&quot; /&gt;
+        &lt;circle id=&quot;flushRing&quot; cx=&quot;75&quot; cy=&quot;75&quot; r=&quot;56&quot; fill=&quot;none&quot; stroke=&quot;#34D399&quot; stroke-width=&quot;6&quot;
+                stroke-linecap=&quot;round&quot; stroke-dasharray=&quot;351.86&quot; stroke-dashoffset=&quot;351.86&quot;
+                transform=&quot;rotate(-90 75 75)&quot; /&gt;
+        &lt;circle id=&quot;breathOrb&quot; cx=&quot;75&quot; cy=&quot;75&quot; r=&quot;24&quot; fill=&quot;rgba(52,211,153,0.22)&quot; stroke=&quot;#38BDF8&quot; stroke-width=&quot;2&quot; /&gt;
+        &lt;text id=&quot;flushTimer&quot; x=&quot;75&quot; y=&quot;72&quot; text-anchor=&quot;middle&quot; font-size=&quot;22&quot; font-weight=&quot;900&quot; fill=&quot;#FFFFFF&quot;&gt;10.0s&lt;/text&gt;
+        &lt;text id=&quot;flushPhase&quot; x=&quot;75&quot; y=&quot;91&quot; text-anchor=&quot;middle&quot; font-size=&quot;10.5&quot; font-weight=&quot;800&quot; fill=&quot;#7DD3FC&quot;&gt;READY&lt;/text&gt;
+      &lt;/svg&gt;
+
+      &lt;div id=&quot;flushPrompt&quot; class=&quot;prompt-box&quot;&gt;Tap below right after a bad shot or double bogey.&lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;button id=&quot;flushBtn&quot; class=&quot;primary&quot; onclick=&quot;startFlush()&quot;&gt;💨 10-Second Bad Shot Flush&lt;/button&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;script&gt;
+const THINK_STEPS = [&quot;1. Check wind, lie &amp; real carry distance.&quot;, &quot;2. Pick ONE tiny target (never &#x27;don&#x27;t go left&#x27;).&quot;, &quot;3. Commit 100% to one club &amp; swing shape.&quot;];
+const PLAY_STEPS = [&quot;1. Set grip \u2014 rotate &amp; realign dead square.&quot;, &quot;2. Lock dominant eye 1\&quot; ahead (irons) / back of ball (driver).&quot;, &quot;3. Zero swing thoughts \u2014 Turn -&gt; Drop -&gt; Post.&quot;];
+const FLUSH_PROMPTS = [&quot;The next golf ball has zero memory of your last shot.&quot;, &quot;10 seconds up \u2014 park the double, stick to your routine on the next tee.&quot;, &quot;Don&#x27;t bring a bogey onto a fresh tee box. Fresh breath, tiny target.&quot;, &quot;Commit 100% or step away and reset. Zero half-hearted swings.&quot;, &quot;Bad swings happen when you skip the Play Box. Back to your checklist.&quot;, &quot;Drop your shoulders on the exhale \u2014 let leverage and gravity swing it.&quot;];
+
+let promptIdx = 0;
+let flushTimerId = null;
+
+function buildList(elId, steps, prefix) {
+  const wrap = document.getElementById(elId);
+  wrap.innerHTML = &quot;&quot;;
+  steps.forEach((txt, i) =&gt; {
+    const lbl = document.createElement(&quot;label&quot;);
+    lbl.className = &quot;chk-row&quot;;
+    const cb = document.createElement(&quot;input&quot;);
+    cb.type = &quot;checkbox&quot;;
+    cb.id = prefix + &quot;_&quot; + i;
+    cb.onchange = () =&gt; {
+      lbl.className = cb.checked ? &quot;chk-row done&quot; : &quot;chk-row&quot;;
+      updateRoutineStatus();
+    };
+    const span = document.createElement(&quot;span&quot;);
+    span.textContent = txt;
+    lbl.appendChild(cb);
+    lbl.appendChild(span);
+    wrap.appendChild(lbl);
+  });
+}
+
+function updateRoutineStatus() {
+  const all = Array.from(document.querySelectorAll(&#x27;#thinkList input, #playList input&#x27;));
+  const ticked = all.filter(c =&gt; c.checked).length;
+  const st = document.getElementById(&quot;routineStatus&quot;);
+  if (ticked === all.length &amp;&amp; all.length &gt; 0) {
+    st.textContent = &quot;✅ LOCKED IN — PULL THE TRIGGER!&quot;;
+    st.className = &quot;status-pill locked&quot;;
+  } else {
+    st.textContent = `${ticked} / ${all.length} locked — finish Think Box before stepping in.`;
+    st.className = &quot;status-pill&quot;;
+  }
+}
+
+function resetRoutine() {
+  document.querySelectorAll(&#x27;#thinkList input, #playList input&#x27;).forEach(c =&gt; {
+    c.checked = false;
+    c.parentElement.className = &quot;chk-row&quot;;
+  });
+  updateRoutineStatus();
+}
+
+function startFlush() {
+  if (flushTimerId) cancelAnimationFrame(flushTimerId);
+  const promptEl = document.getElementById(&quot;flushPrompt&quot;);
+  promptEl.textContent = FLUSH_PROMPTS[promptIdx % FLUSH_PROMPTS.length];
+  promptIdx += 1;
+
+  const btn = document.getElementById(&quot;flushBtn&quot;);
+  btn.textContent = &quot;Restart 10-Sec Flush&quot;;
+
+  const ring = document.getElementById(&quot;flushRing&quot;);
+  const orb = document.getElementById(&quot;breathOrb&quot;);
+  const timerTxt = document.getElementById(&quot;flushTimer&quot;);
+  const phaseTxt = document.getElementById(&quot;flushPhase&quot;);
+  const circ = 2 * Math.PI * 56;
+  const start = performance.now();
+  const durMs = 10000;
+
+  function step(now) {
+    const elapsedMs = now - start;
+    const elapsedSec = Math.min(elapsedMs / 1000.0, 10.0);
+    const rem = Math.max(0.0, 10.0 - elapsedSec);
+    const frac = elapsedSec / 10.0;
+    ring.setAttribute(&quot;stroke-dashoffset&quot;, (circ * (1 - frac)).toFixed(2));
+    timerTxt.textContent = rem.toFixed(1) + &quot;s&quot;;
+
+    if (elapsedSec &lt; 3.0) {
+      const r = 20 + (elapsedSec / 3.0) * 18;
+      orb.setAttribute(&quot;r&quot;, r.toFixed(1));
+      orb.setAttribute(&quot;stroke&quot;, &quot;#38BDF8&quot;);
+      phaseTxt.textContent = &quot;INHALE NOSE&quot;;
+      phaseTxt.setAttribute(&quot;fill&quot;, &quot;#7DD3FC&quot;);
+    } else if (elapsedSec &lt; 4.5) {
+      const r = 38 + ((elapsedSec - 3.0) / 1.5) * 6;
+      orb.setAttribute(&quot;r&quot;, r.toFixed(1));
+      orb.setAttribute(&quot;stroke&quot;, &quot;#F59E0B&quot;);
+      phaseTxt.textContent = &quot;TOP-UP SIP&quot;;
+      phaseTxt.setAttribute(&quot;fill&quot;, &quot;#FDE68A&quot;);
+    } else if (elapsedSec &lt; 10.0) {
+      const r = 44 - ((elapsedSec - 4.5) / 5.5) * 24;
+      orb.setAttribute(&quot;r&quot;, r.toFixed(1));
+      orb.setAttribute(&quot;stroke&quot;, &quot;#34D399&quot;);
+      phaseTxt.textContent = &quot;SLOW EXHALE&quot;;
+      phaseTxt.setAttribute(&quot;fill&quot;, &quot;#6EE7B7&quot;);
+    } else {
+      ring.setAttribute(&quot;stroke-dashoffset&quot;, &quot;0&quot;);
+      orb.setAttribute(&quot;r&quot;, &quot;24&quot;);
+      timerTxt.textContent = &quot;DONE&quot;;
+      phaseTxt.textContent = &quot;FLUSHED&quot;;
+      phaseTxt.setAttribute(&quot;fill&quot;, &quot;#34D399&quot;);
+      promptEl.textContent = &quot;✅ FLUSHED — FRESH HOLE! Stick to your Think Box.&quot;;
+      btn.textContent = &quot;💨 10-Second Bad Shot Flush&quot;;
+      flushTimerId = null;
+      return;
+    }
+    flushTimerId = requestAnimationFrame(step);
+  }
+  flushTimerId = requestAnimationFrame(step);
+}
+
+buildList(&quot;thinkList&quot;, THINK_STEPS, &quot;tk&quot;);
+buildList(&quot;playList&quot;, PLAY_STEPS, &quot;pl&quot;);
+updateRoutineStatus();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;" height="440"></iframe>
+  </div>
+</div>
+</body>
+</html>

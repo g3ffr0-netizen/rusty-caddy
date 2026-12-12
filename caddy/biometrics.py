@@ -31,7 +31,46 @@ class MotionLesson:
     pro_focus: str
 
 
+@dataclass(frozen=True)
+class FulcrumPoint:
+    fulcrum_id: str
+    title: str
+    lever_role: str
+    plain_cue: str
+
+
+FULCRUM_POINTS: List[FulcrumPoint] = [
+    FulcrumPoint(
+        fulcrum_id="little_rock",
+        title="Little Rock (Posted Lead Leg)",
+        lever_role="Ground Anchor",
+        plain_cue="Solid anchor on your lead heel at impact so the lever stops sliding and whips the clubhead.",
+    ),
+    FulcrumPoint(
+        fulcrum_id="shoulder_hub",
+        title="Fulcrum #1 (Lead Shoulder Hub)",
+        lever_role="Main Pivot",
+        plain_cue="Main top pivot pulling the lead arm smoothly down and round through the 45° slot.",
+    ),
+    FulcrumPoint(
+        fulcrum_id="crowbar_hinge",
+        title="Fulcrum #2 (Wrist Hinge / Crowbar)",
+        lever_role="Speed Whip",
+        plain_cue="Stays loaded through the vertical drop, then whips dead square automatically via centrifugal force.",
+    ),
+]
+
+
 MAN_IN_BLACK_LESSONS: List[MotionLesson] = [
+    MotionLesson(
+        lesson_id="first_timer_brush",
+        level=0,
+        level_label="Level 0 · First-Timer",
+        title="0. First-Timer: Brush & Go",
+        feel_overlay="STAND ATHLETIC. BRUSH GRASS.",
+        key_motion="Stand like catching a footy. Don't scoop — brush the grass at 60% speed.",
+        pro_focus="Zero-jargon starter cue for total beginners & Ambrose days.",
+    ),
     MotionLesson(
         lesson_id="grip_quiet",
         level=1,
@@ -147,9 +186,10 @@ def classify_dominance(
     )
 
 
-def get_lessons_by_level(max_level: int = 3) -> List[MotionLesson]:
-    """Return lessons unlocked up to `max_level` (1, 2, or 3)."""
-    return [l for l in MAN_IN_BLACK_LESSONS if l.level <= max_level]
+def get_lessons_by_level(max_level: int = 3, include_beginner: bool = True) -> List[MotionLesson]:
+    """Return lessons unlocked up to `max_level` (0, 1, 2, or 3)."""
+    min_level = 0 if include_beginner else 1
+    return [l for l in MAN_IN_BLACK_LESSONS if min_level <= l.level <= max_level]
 
 
 def format_remote_lesson_card(
@@ -200,4 +240,17 @@ def lesson_dict_list() -> List[Dict[str, object]]:
             "pro_focus": l.pro_focus,
         }
         for l in MAN_IN_BLACK_LESSONS
+    ]
+
+
+def fulcrum_dict_list() -> List[Dict[str, str]]:
+    """Serialize fulcrum points safely for the Man-in-Black visual studio."""
+    return [
+        {
+            "id": fp.fulcrum_id,
+            "title": fp.title,
+            "role": fp.lever_role,
+            "cue": fp.plain_cue,
+        }
+        for fp in FULCRUM_POINTS
     ]

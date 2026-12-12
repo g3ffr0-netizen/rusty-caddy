@@ -10,6 +10,7 @@ from pathlib import Path
 import streamlit as st
 
 import gps_ui as GPS
+import mental_coach_ui as MC
 import swing_biometrics_ui as SB
 from caddy import clubs as C
 from caddy import courses as CR
@@ -1312,6 +1313,8 @@ with mode_pro:
             args=("caddy_swing_cue_input",),
             width="stretch",
         )
+
+    MC.render_mental_coach_panel(active_cue, rnd.current_hole)
 
     # Detailed Hole Stats (FIR / GIR / Putts / Penalties) + Round Stats
     pro_h = rnd.current_hole

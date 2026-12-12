@@ -34,12 +34,16 @@ class BiometricsEngineTests(unittest.TestCase):
         self.assertEqual(same.archetype, "Same-Side Trail-Dominant")
 
     def test_progressive_levels_and_card_formatting(self):
+        lvl0 = B.get_lessons_by_level(0)
         lvl1 = B.get_lessons_by_level(1)
         lvl2 = B.get_lessons_by_level(2)
         lvl3 = B.get_lessons_by_level(3)
-        self.assertEqual(len(lvl1), 2)
-        self.assertEqual(len(lvl2), 4)
-        self.assertEqual(len(lvl3), 5)
+        self.assertEqual(len(lvl0), 1)
+        self.assertEqual(len(lvl1), 3)
+        self.assertEqual(len(lvl2), 5)
+        self.assertEqual(len(lvl3), 6)
+        self.assertEqual(len(B.get_lessons_by_level(3, include_beginner=False)), 5)
+        self.assertEqual(len(B.fulcrum_dict_list()), 3)
 
         prof = B.classify_dominance("Right", "Left", "Left")
         card = B.format_remote_lesson_card(
@@ -62,6 +66,10 @@ class BiometricsEngineTests(unittest.TestCase):
         self.assertNotIn("http://", vid_html)
         self.assertNotIn("https://", vid_html)
         self.assertIn("golferRig", mib_html)
+        self.assertIn("fulcrumLittleRock", mib_html)
+        self.assertIn("fulcrumHub", mib_html)
+        self.assertIn("fulcrumCrowbar", mib_html)
+        self.assertIn("Level 0", mib_html)
         self.assertIn("drawCanvas", vid_html)
 
     def test_streamlit_app_renders_fourth_swing_lab_tab(self):
